@@ -380,6 +380,8 @@ export interface AreaInfo {
   description: string;
   h1: string;
   intro: string;
+  /** A photo of our work. It does not have to be from this town. */
+  image: "front" | "side" | "walk";
   notes: { heading: string; body: string; source?: SourceLink }[];
   popular: { slug: string; why: string }[];
   faq: QA[];
@@ -429,6 +431,7 @@ export const AREAS: AreaInfo[] = [
     h1: "Landscaping and lawn care in Folsom",
     intro:
       "We're based in El Dorado Hills, just up Highway 50, and take regular lawn care and one-time jobs in Folsom.",
+    image: "front",
     notes: [
       {
         heading: "No watering for 48 hours after rain",
@@ -480,6 +483,7 @@ export const AREAS: AreaInfo[] = [
     h1: "Landscaping and yard care in Cameron Park",
     intro:
       "Clay soil, dry grass and no weekly yard-waste cart. Cameron Park yards need a different plan, and hauling is part of ours.",
+    image: "side",
     notes: [
       {
         heading: "Keep annual grass to 4 inches",
@@ -539,6 +543,7 @@ export const AREAS: AreaInfo[] = [
     h1: "Yard care and cleanup in Shingle Springs",
     intro:
       "On a bigger property, most of the work is close to the house. We look after the lawn, beds and paths, and clear the growth around them.",
+    image: "walk",
     notes: [
       {
         heading: "Clearing around the house",
@@ -584,6 +589,7 @@ export const AREAS: AreaInfo[] = [
     h1: "Landscape maintenance in Granite Bay",
     intro:
       "Regular care for lawns, hedges and beds, priced for the size of the property and how often you want us there.",
+    image: "walk",
     notes: [
       {
         heading: "Broken sprinklers have a deadline",

@@ -16,6 +16,9 @@ const ServiceAreaMap = lazy(() =>
   import("../components/ServiceAreaMap").then((module) => ({ default: module.ServiceAreaMap })),
 );
 
+const sentence = (text: string, level: number) =>
+  level === 0 ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+
 function Prices() {
   const { config } = usePlanConfig();
   const choose = (frequency: string) => {
@@ -47,8 +50,8 @@ function Prices() {
                   <span>
                     {level > 0 && `Everything in ${config.scopes[level - 1].label}`}
                     {level > 0 && added.length > 0 && ", plus "}
-                    {added.map((service) => service.name.toLowerCase()).join(", ")}
-                    {level > 0 && added.length === 0 && ". Tell us what else you need"}
+                    {sentence(added.map((service) => service.name.toLowerCase()).join(", "), level)}
+                    {level > 0 && added.length === 0 && ". Tell us what else you need."}
                   </span>
                 </th>
                 {config.frequencies.map((frequency, index) => (
@@ -135,7 +138,7 @@ export default function Home() {
 
         <section className="band" id="work">
           <div className="sec">
-            <h2>Two more yards we cleaned up</h2>
+            <h2>More of our work</h2>
             <div className="pair">
               <figure>
                 <WorkPhoto yard="side" />

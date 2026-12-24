@@ -78,7 +78,7 @@ export default function CommercialHOA() {
           </div>
         </section>
 
-        <section className="sec story story-text">
+        <section className="sec story">
           <div>
             <div>
               <h2>Business properties</h2>

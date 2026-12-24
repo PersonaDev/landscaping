@@ -25,7 +25,7 @@ const SERVICE_AREA: [number, number][] = [
   [38.72, -121.82],
 ];
 
-const CENTER: [number, number] = [38.58, -121.35];
+const CENTER: [number, number] = [38.62, -121.2];
 
 export function ServiceAreaMap() {
   return (

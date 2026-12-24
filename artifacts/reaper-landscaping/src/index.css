@@ -16,6 +16,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keep focused fields and section links clear of the sticky header. */
+  scroll-padding-top: 84px;
 }
 
 body {
@@ -72,7 +74,7 @@ input[type="range"]::-moz-range-thumb {
 /* Article pages */
 .blog-post-masthead { background: #006837; color: #fff; }
 .blog-post-masthead-inner { max-width: 1120px; margin: 0 auto; padding: clamp(28px, 4vw, 52px) 32px clamp(36px, 5vw, 60px); }
-.blog-back-link { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 600; margin-bottom: 26px; padding: 6px 0; }
+.blog-back-link { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700; margin-bottom: 26px; padding: 6px 0; }
 .blog-back-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .site .blog-post-masthead h1 { font-size: clamp(32px, 4.6vw, 54px); max-width: 21em; }
 .blog-post-deck { font-size: clamp(18px, 1.8vw, 21px); line-height: 1.5; max-width: 40em; margin-top: 18px; }
@@ -90,13 +92,13 @@ input[type="range"]::-moz-range-thumb {
 .blog-article-body ol { list-style: decimal; }
 .blog-article-body li { margin: 0.45em 0; padding-left: 0.25em; }
 .blog-article-body li::marker { color: #006837; font-weight: 700; }
-.blog-article-body a { color: #006837; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.blog-article-body a { color: #006837; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .blog-article-body strong { font-weight: 700; }
 .blog-article-body small { display: block; color: #4b5f53; font-size: 15px; line-height: 1.6; margin-top: 2.2rem; padding-top: 18px; border-top: 1px solid #d5e0d9; }
 .blog-quote-card { position: sticky; top: 92px; padding: 26px; border-radius: 14px; background: #eef5f0; }
 .blog-quote-card-title { font-size: 23px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 8px; }
 .blog-quote-card .btn { width: 100%; margin: 18px 0 10px; }
-.blog-quote-phone { display: block; padding: 8px 0; text-align: center; font-weight: 600; color: #006837; text-decoration: underline; text-underline-offset: 3px; }
+.blog-quote-phone { display: block; padding: 8px 0; text-align: center; font-weight: 700; color: #006837; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 820px) {
   .blog-post-masthead-inner, .blog-post-wrap { padding-left: 24px; padding-right: 24px; }
   .blog-reading-layout { grid-template-columns: 1fr; gap: 44px; }

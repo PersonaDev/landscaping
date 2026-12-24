@@ -30,7 +30,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       />
       <SiteHeader quoteHref="#request" />
       <main id="main">
-        <section className="hero hero-inner">
+        <section className={`hero hero-inner${service.image ? " hero-pic" : ""}`}>
           <div className="hero-in">
             <div className="hero-copy">
               <nav className="crumbs" aria-label="Breadcrumb">
@@ -49,10 +49,15 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
             <div className="hero-form" id="request">
               <RequestForm service={service.name} />
             </div>
+            {service.image && (
+              <div className="hero-photo">
+                <WorkPhoto yard={service.image} eager />
+              </div>
+            )}
           </div>
         </section>
 
-        <section className={`sec story${service.image ? "" : " story-text"}`}>
+        <section className="sec story">
           <div>
             {service.sections.map((section) => (
               <div key={section.heading}>
@@ -61,12 +66,6 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
               </div>
             ))}
           </div>
-          {service.image && (
-            <figure>
-              <WorkPhoto yard={service.image} />
-              <figcaption>One of our yards. Slide to compare.</figcaption>
-            </figure>
-          )}
         </section>
 
         <section className="sec sec-faq">

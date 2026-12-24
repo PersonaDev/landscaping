@@ -1,7 +1,18 @@
+import { useEffect, useState } from "react";
 import { Phone } from "lucide-react";
 import { AREAS, PHONE_DISPLAY, PHONE_HREF, SERVICES } from "../lib/site";
 
 export function SiteFooter({ quoteHref = "/#request" }: { quoteHref?: string }) {
+  // The bar would cover the form it points to, so it steps aside while the form is on screen.
+  const [formVisible, setFormVisible] = useState(false);
+  useEffect(() => {
+    const form = document.getElementById("request");
+    if (!form) return;
+    const observer = new IntersectionObserver(([entry]) => setFormVisible(entry.isIntersecting));
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <footer className="sf">
@@ -37,7 +48,7 @@ export function SiteFooter({ quoteHref = "/#request" }: { quoteHref?: string }) 
         </div>
         <p className="sf-end">© {new Date().getFullYear()} EDH Landscaping</p>
       </footer>
-      <div className="mb">
+      <div className="mb" data-away={formVisible}>
         <a className="btn btn-quiet" href={PHONE_HREF}>
           <Phone size={18} aria-hidden="true" /> Call
         </a>

@@ -4,6 +4,7 @@ import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
 import { LocalNotes } from "../components/LocalNotes";
+import { WorkPhoto } from "../components/WorkPhoto";
 import { Faq } from "../components/Faq";
 import { AREAS, getArea, getService } from "../lib/site";
 import NotFound from "./not-found";
@@ -28,7 +29,7 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
       />
       <SiteHeader quoteHref="#request" />
       <main id="main">
-        <section className="hero hero-inner">
+        <section className="hero hero-inner hero-pic">
           <div className="hero-in">
             <div className="hero-copy">
               <nav className="crumbs" aria-label="Breadcrumb">
@@ -39,6 +40,9 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
             </div>
             <div className="hero-form" id="request">
               <RequestForm addressHint={`Street address, ${area.name}`} />
+            </div>
+            <div className="hero-photo">
+              <WorkPhoto yard={area.image} eager />
             </div>
           </div>
         </section>
