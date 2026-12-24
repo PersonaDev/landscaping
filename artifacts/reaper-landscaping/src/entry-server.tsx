@@ -1,5 +1,7 @@
 import { renderToString } from "react-dom/server";
+import { HelmetProvider } from "react-helmet-async";
 import App from "./App";
+import { ArticleView } from "./pages/BlogPost";
 import "./index.css";
 
 interface HelmetOutput {
@@ -12,10 +14,38 @@ interface HelmetOutput {
 }
 
 export function render(url: string) {
-  const helmetContext: { helmet?: HelmetOutput } = {};
-  const renderedHtml = renderToString(
-    <App ssrPath={url} helmetContext={helmetContext as Record<string, unknown>} />,
+  const context: { helmet?: HelmetOutput } = {};
+  return split(
+    renderToString(<App ssrPath={url} helmetContext={context as Record<string, unknown>} />),
+    context,
   );
+}
+
+/** The article page with %%TOKENS%% that api/handler.js fills in for each post. */
+export function renderArticleTemplate() {
+  const context: { helmet?: HelmetOutput } = {};
+  return split(
+    renderToString(
+      <HelmetProvider context={context as Record<string, unknown>}>
+        <ArticleView
+          post={{
+            title: "%%TITLE%%",
+            slug: "%%SLUG%%",
+            excerpt: "%%EXCERPT%%",
+            body: "%%BODY%%",
+            coverImageUrl: "%%COVER%%",
+            publishedAt: "%%PUBLISHED%%",
+          }}
+          date="%%DATE%%"
+          minutes="%%MINUTES%%"
+        />
+      </HelmetProvider>,
+    ),
+    context,
+  );
+}
+
+function split(renderedHtml: string, helmetContext: { helmet?: HelmetOutput }) {
   const helmet = helmetContext.helmet;
   // React 19 hoists title/meta/link elements from Helmet to the beginning of
   // renderToString output instead of populating HelmetProvider's context.

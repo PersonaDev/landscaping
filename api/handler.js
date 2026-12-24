@@ -1,9 +1,13 @@
 // Self-contained Vercel serverless function — no workspace TypeScript imports
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 const express = require("express");
 const cors = require("cors");
 const jwt = require("jsonwebtoken");
 const { Pool } = require("pg");
 const scheduledPosts = require("./scheduled-posts");
+const siteRoutes = require("./site-routes.json");
 
 const app = express();
 app.use(cors());
@@ -237,9 +241,8 @@ app.post("/api/auth/2fa/disable", requireAuth, (_req, res) => {
 
 const DEFAULT_PLAN_CONFIG = {
   frequencies: [
-    { label: "Monthly", price: 45, text: "monthly" },
-    { label: "Bi-weekly", price: 60, text: "bi-weekly", recommended: true },
-    { label: "Weekly", price: 90, text: "weekly" },
+    { label: "Monthly", price: 45, text: "monthly (1x/month)" },
+    { label: "Bi-weekly", price: 100, text: "bi-weekly (2x/month)", recommended: true },
   ],
   scopes: [
     { label: "Basic", addon: 0, text: "basic" },
@@ -247,13 +250,14 @@ const DEFAULT_PLAN_CONFIG = {
     { label: "Total care", addon: 40, text: "total care" },
   ],
   services: [
-    { name: "Lawn mowing", minScope: 0 },
+    { name: "Front/Back Yard Mowing", minScope: 0 },
     { name: "Edging & trimming", minScope: 0 },
     { name: "Driveway blowout", minScope: 0 },
     { name: "Weed control", minScope: 0 },
     { name: "Garden bed care", minScope: 1 },
-    { name: "Yard haul-off", minScope: 2 },
-    { name: "Front yard service", minScope: 2 },
+    { name: "Fertilizer", minScope: 1 },
+    { name: "Aeration", minScope: 1 },
+    { name: "Weed Killer", minScope: 1 },
   ],
 };
 
@@ -494,9 +498,8 @@ async function publicPostLinks() {
 app.get("/api/sitemap.xml", async (_req, res) => {
   try {
     const posts = await publicPostLinks();
-    const staticUrls = ["", "/services", "/commercial-hoa", "/testimonials", "/blog"];
     const urls = [
-      ...staticUrls.map((path) => `<url><loc>https://www.edhlandscaping.com${path}</loc></url>`),
+      ...siteRoutes.map((route) => `<url><loc>https://www.edhlandscaping.com${route}</loc></url>`),
       ...posts.map((post) =>
         `<url><loc>https://www.edhlandscaping.com/blog/${escapeXml(encodeURIComponent(post.slug))}</loc>` +
         `${post.publishedAt ? `<lastmod>${new Date(post.publishedAt).toISOString()}</lastmod>` : ""}</url>`,
@@ -532,6 +535,304 @@ app.get("/api/feed.xml", async (_req, res) => {
   } catch (err) {
     console.error("[api] feed error:", err.message);
     res.status(500).type("text/plain").send("Unable to build feed");
+  }
+});
+
+// ── Quote requests ───────────────────────────────────────────────────────────
+
+const REQUEST_STATUSES = ["New", "Contacted", "Quoted", "Won", "Lost"];
+const REQUESTS_PER_HOUR = 5;
+
+let requestsTable;
+function ensureRequestsTable() {
+  // Created on first use so a page view never depends on it.
+  requestsTable ??= pool
+    .query(
+      `CREATE TABLE IF NOT EXISTS quote_requests (
+         id         SERIAL PRIMARY KEY,
+         name       TEXT NOT NULL,
+         phone      TEXT NOT NULL,
+         email      TEXT NOT NULL DEFAULT '',
+         address    TEXT NOT NULL,
+         services   JSONB NOT NULL,
+         frequency  TEXT NOT NULL DEFAULT '',
+         details    TEXT NOT NULL DEFAULT '',
+         contact_by TEXT NOT NULL DEFAULT 'text',
+         page       TEXT NOT NULL DEFAULT '',
+         ip_hash    TEXT NOT NULL DEFAULT '',
+         status     TEXT NOT NULL DEFAULT 'New',
+         notes      TEXT NOT NULL DEFAULT '',
+         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+       )`,
+    )
+    .catch((err) => {
+      requestsTable = undefined;
+      throw err;
+    });
+  return requestsTable;
+}
+
+const REQUEST_COLUMNS = `id, name, phone, email, address, services, frequency, details,
+  contact_by AS "contactBy", page, status, notes, created_at AS "createdAt"`;
+
+function cleanText(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function readRequest(body) {
+  const phone = cleanText(body.phone, 30).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  const request = {
+    name: cleanText(body.name, 100),
+    phone,
+    email: cleanText(body.email, 200),
+    address: cleanText(body.address, 200),
+    services: (Array.isArray(body.services) ? body.services : [])
+      .map((service) => cleanText(service, 60))
+      .filter(Boolean)
+      .slice(0, 12),
+    frequency: cleanText(body.frequency, 60),
+    details: cleanText(body.details, 1500),
+    contactBy: body.contactBy === "call" ? "call" : "text",
+    page: cleanText(body.page, 200),
+  };
+  if (request.name.length < 2) return { error: "Enter your name" };
+  if (phone.length !== 10) return { error: "Enter a 10-digit phone number" };
+  if (request.address.length < 5) return { error: "Enter the address of the yard" };
+  if (request.services.length === 0) return { error: "Pick at least one job" };
+  if (request.email && !/^\S+@\S+\.\S+$/.test(request.email)) {
+    return { error: "Check the email address" };
+  }
+  return { request };
+}
+
+const alertsReady = () => Boolean(process.env.RESEND_API_KEY && process.env.REQUEST_NOTIFY_EMAIL);
+
+/** Emails the owner. The request is already saved, so a failure here is only logged. */
+async function sendRequestAlert(request) {
+  if (!alertsReady()) return;
+  const text = [
+    `${request.name} wants a quote.`,
+    `${request.contactBy === "call" ? "Call" : "Text"} them at ${request.phone}.`,
+    "",
+    `Jobs: ${request.services.join(", ")}`,
+    request.frequency ? `How often: ${request.frequency}` : null,
+    `Address: ${request.address}`,
+    request.email ? `Email: ${request.email}` : null,
+    request.details ? `Notes: ${request.details}` : null,
+    "",
+    "See all requests: https://www.edhlandscaping.com/admin",
+  ]
+    .filter((line) => typeof line === "string")
+    .join("\n");
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.REQUEST_FROM_EMAIL || "EDH Landscaping <onboarding@resend.dev>",
+        to: [process.env.REQUEST_NOTIFY_EMAIL],
+        subject: `New request: ${request.services[0]}`,
+        text,
+        ...(request.email ? { reply_to: request.email } : {}),
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) console.error("[requests] alert failed with status", response.status);
+  } catch (err) {
+    console.error("[requests] alert failed:", err.message);
+  }
+}
+
+app.post("/api/requests", async (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  // Hidden field that people never see. Answer as normal so bots learn nothing.
+  if (cleanText(body.website, 200)) return res.status(201).json({ ok: true });
+  const { request, error } = readRequest(body);
+  if (error) return res.status(400).json({ error });
+  if (!pool) return res.status(503).json({ error: "Requests are unavailable right now" });
+  try {
+    await ensureRequestsTable();
+    const ipHash = crypto
+      .createHmac("sha256", JWT_SECRET || "edh")
+      .update(req.ip || "")
+      .digest("hex")
+      .slice(0, 32);
+    const { rows: recent } = await pool.query(
+      `SELECT COUNT(*)::int AS count FROM quote_requests
+       WHERE ip_hash = $1 AND created_at > NOW() - INTERVAL '1 hour'`,
+      [ipHash],
+    );
+    if (recent[0].count >= REQUESTS_PER_HOUR) {
+      return res.status(429).json({ error: "Too many requests. Please call or text us." });
+    }
+    await pool.query(
+      `INSERT INTO quote_requests
+         (name, phone, email, address, services, frequency, details, contact_by, page, ip_hash)
+       VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10)`,
+      [
+        request.name,
+        request.phone,
+        request.email,
+        request.address,
+        JSON.stringify(request.services),
+        request.frequency,
+        request.details,
+        request.contactBy,
+        request.page,
+        ipHash,
+      ],
+    );
+  } catch (err) {
+    console.error("[requests] save failed:", err.message);
+    return res.status(500).json({ error: "Your request could not be saved" });
+  }
+  await sendRequestAlert(request);
+  res.status(201).json({ ok: true });
+});
+
+app.get("/api/requests", requireAuth, async (_req, res) => {
+  if (!pool) return res.status(503).json({ error: "No database" });
+  try {
+    await ensureRequestsTable();
+    const { rows } = await pool.query(
+      `SELECT ${REQUEST_COLUMNS} FROM quote_requests ORDER BY created_at DESC LIMIT 500`,
+    );
+    res.json({ requests: rows, alerts: alertsReady() });
+  } catch (err) {
+    console.error("[requests] list failed:", err.message);
+    res.status(500).json({ error: "Requests could not be loaded" });
+  }
+});
+
+app.patch("/api/requests/:id", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  const { status, notes } = req.body || {};
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(404).json({ error: "Request not found" });
+  }
+  if (status !== undefined && !REQUEST_STATUSES.includes(status)) {
+    return res.status(400).json({ error: "Unknown status" });
+  }
+  if (!pool) return res.status(503).json({ error: "No database" });
+  try {
+    await ensureRequestsTable();
+    const { rows } = await pool.query(
+      `UPDATE quote_requests SET status = COALESCE($1, status), notes = COALESCE($2, notes)
+       WHERE id = $3 RETURNING ${REQUEST_COLUMNS}`,
+      [status ?? null, typeof notes === "string" ? notes.slice(0, 2000) : null, id],
+    );
+    if (!rows[0]) return res.status(404).json({ error: "Request not found" });
+    res.json(rows[0]);
+  } catch (err) {
+    console.error("[requests] update failed:", err.message);
+    res.status(500).json({ error: "The change could not be saved" });
+  }
+});
+
+app.delete("/api/requests/:id", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(404).json({ error: "Request not found" });
+  }
+  if (!pool) return res.status(503).json({ error: "No database" });
+  try {
+    await ensureRequestsTable();
+    const { rowCount } = await pool.query("DELETE FROM quote_requests WHERE id = $1", [id]);
+    if (!rowCount) return res.status(404).json({ error: "Request not found" });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[requests] delete failed:", err.message);
+    res.status(500).json({ error: "The request could not be deleted" });
+  }
+});
+
+// ── Article pages ────────────────────────────────────────────────────────────
+
+const PAGES_DIR = path.join(__dirname, "../artifacts/reaper-landscaping/dist/public");
+const pageCache = new Map();
+
+/** A built page, from the bundle or, if it isn't there, from this deployment's own files. */
+async function builtPage(file) {
+  if (pageCache.has(file)) return pageCache.get(file);
+  let html;
+  try {
+    html = fs.readFileSync(path.join(PAGES_DIR, `${file}.html`), "utf8");
+  } catch {
+    const host =
+      process.env.VERCEL_ENV === "production" ? "www.edhlandscaping.com" : process.env.VERCEL_URL;
+    if (!host) throw new Error(`Built page ${file} is missing`);
+    const response = await fetch(`https://${host}/${file}`, { signal: AbortSignal.timeout(8000) });
+    html = await response.text();
+    if (!html.includes('id="root"')) throw new Error(`Built page ${file} could not be read`);
+  }
+  pageCache.set(file, html);
+  return html;
+}
+
+function articlePage(template, post) {
+  const cover = post.coverImageUrl || "/opengraph.jpg";
+  const absoluteCover = cover.startsWith("http") ? cover : `https://www.edhlandscaping.com${cover}`;
+  const published = post.publishedAt ? new Date(post.publishedAt).toISOString() : "";
+  const words = post.body.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean).length;
+  const values = {
+    TITLE: post.title,
+    SLUG: encodeURIComponent(post.slug),
+    EXCERPT: post.excerpt,
+    COVER: cover,
+    PUBLISHED: published,
+    DATE: published
+      ? new Date(published).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          timeZone: "America/Los_Angeles",
+        })
+      : "",
+    MINUTES: String(Math.max(1, Math.ceil(words / 220))),
+  };
+  let html = template;
+  if (!post.coverImageUrl) {
+    html = html.replace(/<figure class="blog-cover-frame">[\s\S]*?<\/figure>/, "");
+  }
+  const fill = (text, encode) =>
+    text
+      .replaceAll("https://www.edhlandscaping.com%%COVER%%", () => encode(absoluteCover))
+      .replace(/%%([A-Z]+)%%/g, (token, key) => (key in values ? encode(values[key]) : token));
+  const jsonText = (value) => JSON.stringify(value).slice(1, -1).replaceAll("<", "\\u003c");
+  // Structured data needs JSON escaping; the rest of the page needs HTML escaping.
+  html = html
+    .split(/(<script type="application\/ld\+json"[\s\S]*?<\/script>)/)
+    .map((part, index) => fill(part, index % 2 ? jsonText : escapeXml))
+    .join("");
+  const data = JSON.stringify({ ...post, publishedAt: published || null }).replaceAll("<", "\\u003c");
+  return html
+    .replace("%%BODY%%", () => post.body)
+    .replace("</head>", () => `<script>window.__EDH_POST__=${data}</script></head>`);
+}
+
+app.get("/blog/:slug", async (req, res) => {
+  if (!pool) return res.status(503).type("text/plain").send("Articles are unavailable right now");
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, title, slug, excerpt, body, cover_image_url AS "coverImageUrl",
+              published_at AS "publishedAt"
+       FROM posts
+       WHERE slug = $1 AND published = true
+         AND (published_at IS NULL OR published_at <= NOW())
+       LIMIT 1`,
+      [req.params.slug],
+    );
+    if (!rows[0]) return res.status(404).type("html").send(await builtPage("404"));
+    res
+      .set("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600")
+      .type("html")
+      .send(articlePage(await builtPage("_article"), rows[0]));
+  } catch (err) {
+    console.error("[articles] page failed:", err.message);
+    res.status(503).type("text/plain").send("The article could not be loaded. Please try again.");
   }
 });
 

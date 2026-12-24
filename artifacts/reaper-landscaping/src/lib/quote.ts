@@ -22,10 +22,10 @@ export interface PlanConfig {
   services: ServiceItem[];
 }
 
+/** Shown until the saved plan loads. Keep in step with DEFAULT_PLAN_CONFIG in api/handler.js. */
 export const DEFAULT_FREQ: FreqOption[] = [
-  { label: "Monthly", price: 45, text: "monthly" },
-  { label: "Bi-weekly", price: 60, text: "bi-weekly", recommended: true },
-  { label: "Weekly", price: 90, text: "weekly" },
+  { label: "Monthly", price: 45, text: "monthly (1x/month)" },
+  { label: "Bi-weekly", price: 100, text: "bi-weekly (2x/month)", recommended: true },
 ];
 
 export const DEFAULT_SCOPE: ScopeOption[] = [
@@ -35,38 +35,27 @@ export const DEFAULT_SCOPE: ScopeOption[] = [
 ];
 
 export const DEFAULT_SERVICES: ServiceItem[] = [
-  { name: "Lawn mowing", minScope: 0 },
+  { name: "Front/Back Yard Mowing", minScope: 0 },
   { name: "Edging & trimming", minScope: 0 },
   { name: "Driveway blowout", minScope: 0 },
   { name: "Weed control", minScope: 0 },
   { name: "Garden bed care", minScope: 1 },
-  { name: "Yard haul-off", minScope: 2 },
-  { name: "Front yard service", minScope: 2 },
+  { name: "Fertilizer", minScope: 1 },
+  { name: "Aeration", minScope: 1 },
+  { name: "Weed Killer", minScope: 1 },
 ];
 
-export const FREQ = DEFAULT_FREQ;
-export const SCOPE = DEFAULT_SCOPE;
-export const ALL_SERVICES = DEFAULT_SERVICES;
-
-export function calcPrice(freq: number, scope: number, frequencies?: FreqOption[], scopes?: ScopeOption[]) {
-  const f = frequencies || DEFAULT_FREQ;
-  const s = scopes || DEFAULT_SCOPE;
-  return (f[freq]?.price ?? 45) + (s[scope]?.addon ?? 0);
+export function calcPrice(
+  freq: number,
+  scope: number,
+  frequencies: FreqOption[],
+  scopes: ScopeOption[],
+) {
+  return (frequencies[freq]?.price ?? 45) + (scopes[scope]?.addon ?? 0);
 }
 
-export function buildSMS(freq: number, scope: number, interacted: boolean, frequencies?: FreqOption[], scopes?: ScopeOption[]): string {
-  const isIOS = typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent);
-  const sep = isIOS ? "&" : "?";
-  const f = frequencies || DEFAULT_FREQ;
-  const s = scopes || DEFAULT_SCOPE;
-
-  let body: string;
-  if (!interacted) {
-    body = "Hey, I found EDH Landscaping online. Can you tell me about your yard service and get me on the schedule?";
-  } else {
-    const price = calcPrice(freq, scope, f, s);
-    body = `Hi, interested in ${s[scope]?.text || "basic"} ${f[freq]?.text || "monthly"} yard service ($${price}/mo). Can you add me to the schedule?`;
-  }
-
-  return `sms:9168472095${sep}body=${encodeURIComponent(body)}`;
+/** ", 2 visits" from a plan text such as "bi-weekly (2x/month)". Empty when the text has no count. */
+export function visits(frequency: FreqOption) {
+  const count = frequency.text.match(/(\d+)x\/month/)?.[1];
+  return count ? `, ${count} visit${count === "1" ? "" : "s"}` : "";
 }

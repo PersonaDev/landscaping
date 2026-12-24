@@ -1,126 +1,74 @@
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
 import { SiteHeader } from "../components/SiteHeader";
+import { SiteFooter } from "../components/SiteFooter";
 import { SEO } from "../components/SEO";
-import { Calendar, ArrowRight } from "lucide-react";
-
-interface PostCard {
-  id: number;
-  title: string;
-  slug: string;
-  excerpt: string;
-  coverImageUrl: string | null;
-  publishedAt: string | null;
-}
-
-function formatDate(dateStr: string | null) {
-  if (!dateStr) return "";
-  return new Date(dateStr).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
+import { formatDate, pagePosts, type PostCard } from "../lib/posts";
 
 export default function BlogIndex() {
-  const [posts, setPosts] = useState<PostCard[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [posts, setPosts] = useState<PostCard[] | null>(pagePosts);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     fetch("/api/posts")
-      .then((r) => r.json())
-      .then((data) => {
-        setPosts(Array.isArray(data) ? data : []);
-        setLoading(false);
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
       })
-      .catch(() => setLoading(false));
+      .then((data) => {
+        if (Array.isArray(data)) setPosts(data);
+      })
+      .catch(() => setFailed(true));
   }, []);
 
   return (
-    <>
+    <div className="site">
       <SEO
         title="El Dorado Hills Lawn Care Articles | EDH Landscaping"
-        description="Local lawn care tips, seasonal yard advice, and landscaping updates for homeowners in El Dorado Hills and nearby communities."
+        description="Lawn care, watering, cleanup and seasonal yard advice for homes in El Dorado Hills and nearby towns."
         path="/blog"
+        crumbs={[{ name: "Articles", path: "/blog" }]}
       />
       <SiteHeader />
-
-      <main className="max-w-3xl mx-auto px-5 sm:px-8 py-20">
-        <header className="mb-14">
-          <h1 className="font-sans text-[40px] sm:text-[52px] font-bold text-[#111111] leading-tight">
-            Articles
-          </h1>
-          <p className="mt-4 text-[#6b7280] text-[17px] leading-relaxed">
-            Practical lawn care and landscaping advice for local homes, commercial properties, and HOAs.
-          </p>
-        </header>
-
-        {loading && (
-          <div className="space-y-8">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="animate-pulse">
-                <div className="h-5 bg-stone-100 rounded w-1/4 mb-3" />
-                <div className="h-7 bg-stone-100 rounded w-3/4 mb-2" />
-                <div className="h-4 bg-stone-100 rounded w-full mb-1" />
-                <div className="h-4 bg-stone-100 rounded w-2/3" />
-              </div>
-            ))}
-          </div>
-        )}
-
-        {!loading && posts.length === 0 && (
-          <div className="py-20 text-center">
-            <p className="text-[#6b7280] text-[17px]">No posts yet, check back soon.</p>
-          </div>
-        )}
-
-        {!loading && posts.length > 0 && (
-          <div className="divide-y divide-stone-100">
-            {posts.map((post) => (
-              <article key={post.id} className="py-10 group">
-                {post.coverImageUrl && (
-                  <Link href={`/blog/${post.slug}`}>
-                    <img
-                      src={post.coverImageUrl}
-                      alt={post.title}
-                      className="w-full h-52 object-cover rounded-xl mb-6 group-hover:opacity-95 transition-opacity"
-                    />
-                  </Link>
-                )}
-                <div className="flex items-center gap-2 text-[13px] text-[#6b7280] mb-3">
-                  <Calendar className="w-3.5 h-3.5" />
-                  <time>{formatDate(post.publishedAt)}</time>
-                </div>
-                <Link href={`/blog/${post.slug}`}>
-                  <h2 className="font-sans text-[26px] font-bold text-[#111111] leading-snug mb-3 group-hover:text-[#006837] transition-colors cursor-pointer">
-                    {post.title}
-                  </h2>
-                </Link>
-                {post.excerpt && (
-                  <p className="text-[#6b7280] text-[16px] leading-relaxed mb-4">
-                    {post.excerpt}
-                  </p>
-                )}
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="inline-flex items-center gap-1.5 text-[#006837] text-[14px] font-semibold hover:gap-2.5 transition-all"
-                >
-                  Read more <ArrowRight className="w-4 h-4" />
-                </Link>
-              </article>
-            ))}
-          </div>
-        )}
+      <main id="main">
+        <section className="sec sec-first">
+          <h1>Articles</h1>
+          <p className="lead">Lawn care and yard advice for homes and shared spaces around here.</p>
+          {posts && posts.length > 0 && (
+            <ul className="posts">
+              {posts.map((post) => (
+                <li key={post.slug}>
+                  <a href={`/blog/${post.slug}`}>
+                    {post.coverImageUrl ? (
+                      <img
+                        src={post.coverImageUrl}
+                        alt=""
+                        width="630"
+                        height="420"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span />
+                    )}
+                    <div>
+                      <time dateTime={post.publishedAt ?? undefined}>
+                        {formatDate(post.publishedAt)}
+                      </time>
+                      <h2>{post.title}</h2>
+                      {post.excerpt && <p>{post.excerpt}</p>}
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!posts && failed && (
+            <p className="after">The articles didn't load. Refresh the page to try again.</p>
+          )}
+          {posts?.length === 0 && <p className="after">No articles yet.</p>}
+        </section>
       </main>
-
-      <footer className="border-t border-stone-100 py-10 text-center">
-        <p className="text-stone-400 text-[13px]">
-          &copy; {new Date().getFullYear()} EDH Landscaping. {" "}
-          <a href="tel:9168472095" className="hover:text-[#006837]">
-            (916) 847-2095
-          </a>
-        </p>
-      </footer>
-    </>
+      <SiteFooter />
+    </div>
   );
 }

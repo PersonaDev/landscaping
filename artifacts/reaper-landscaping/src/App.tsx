@@ -4,11 +4,16 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { HelmetProvider } from "react-helmet-async";
-import Home from "@/pages/HomeRefresh";
+import Home from "@/pages/Home";
 import CommercialHOA from "@/pages/CommercialHOA";
 import Testimonials from "@/pages/Testimonials";
 import ServicesPage from "@/pages/ServicesPage";
+import ServicePage from "@/pages/ServicePage";
+import AreaPage from "@/pages/AreaPage";
+import Privacy from "@/pages/Privacy";
 import BlogIndex from "@/pages/BlogIndex";
+import BlogPost from "@/pages/BlogPost";
+import NotFound from "@/pages/not-found";
 
 const Analytics = lazy(() => import("@vercel/analytics/react").then(m => ({ default: m.Analytics })));
 function DeferredAnalytics() {
@@ -27,9 +32,7 @@ function DeferredAnalytics() {
   if (!show) return null;
   return <Suspense fallback={null}><Analytics /></Suspense>;
 }
-const BlogPost = lazy(() => import("@/pages/BlogPost"));
 const Admin = lazy(() => import("@/pages/Admin"));
-const NotFound = lazy(() => import("@/pages/not-found"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -48,6 +51,9 @@ function Router() {
         <Route path="/commercial-hoa" component={CommercialHOA} />
         <Route path="/testimonials" component={Testimonials} />
         <Route path="/services" component={ServicesPage} />
+        <Route path="/services/:slug" component={ServicePage} />
+        <Route path="/areas/:slug" component={AreaPage} />
+        <Route path="/privacy" component={Privacy} />
         <Route path="/blog" component={BlogIndex} />
         <Route path="/blog/:slug" component={BlogPost} />
         <Route path="/admin" component={Admin} />

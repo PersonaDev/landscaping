@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { useEffect, useState } from "react";
-import { FAQ_ITEMS } from "./FAQAccordion";
+import type { QA } from "../lib/site";
 
 export const SITE_URL = "https://www.edhlandscaping.com";
 
@@ -10,12 +10,16 @@ interface SEOProps {
   path?: string;
   pageType?: "website" | "article";
   image?: string;
-  includeFaq?: boolean;
+  faq?: QA[];
+  /** Trail after Home. */
+  crumbs?: { name: string; path: string }[];
   noIndex?: boolean;
   service?: {
     name: string;
     description: string;
     serviceTypes: string[];
+    /** Towns, when the page is about one. */
+    areas?: string[];
   };
   article?: {
     publishedAt?: string | null;
@@ -49,7 +53,8 @@ export function SEO({
   path = "/",
   pageType = "website",
   image = "/opengraph.jpg",
-  includeFaq = false,
+  faq,
+  crumbs,
   noIndex = false,
   service,
   article,
@@ -157,11 +162,11 @@ export function SEO({
     webpage,
   ];
 
-  if (includeFaq) {
+  if (faq?.length) {
     graph.push({
       "@type": "FAQPage",
       "@id": `${canonicalUrl}#faq`,
-      mainEntity: FAQ_ITEMS.map(({ q, a }) => ({
+      mainEntity: faq.map(({ q, a }) => ({
         "@type": "Question",
         name: q,
         acceptedAnswer: { "@type": "Answer", text: a },
@@ -177,11 +182,24 @@ export function SEO({
       description: service.description,
       serviceType: service.serviceTypes,
       provider: { "@id": `${SITE_URL}/#business` },
-      areaServed: SERVICE_AREAS.map((name) => ({
+      areaServed: (service.areas ?? SERVICE_AREAS).map((name) => ({
         "@type": "City",
         name: `${name}, CA`,
       })),
       url: canonicalUrl,
+    });
+  }
+
+  if (crumbs?.length) {
+    graph.push({
+      "@type": "BreadcrumbList",
+      "@id": `${canonicalUrl}#breadcrumb`,
+      itemListElement: [{ name: "Home", path: "/" }, ...crumbs].map((crumb, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: crumb.name,
+        item: `${SITE_URL}${crumb.path === "/" ? "" : crumb.path}`,
+      })),
     });
   }
 

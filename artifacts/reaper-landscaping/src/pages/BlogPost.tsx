@@ -1,188 +1,108 @@
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
+import { ArrowLeft } from "lucide-react";
 import { SiteHeader } from "../components/SiteHeader";
+import { SiteFooter } from "../components/SiteFooter";
 import { SEO } from "../components/SEO";
-import { Calendar, ArrowLeft, ArrowRight, Twitter, Facebook, Link2, Check } from "lucide-react";
+import { PHONE_DISPLAY, PHONE_HREF } from "../lib/site";
+import { formatDate, pagePost, readingTime, type Post } from "../lib/posts";
+import NotFound from "./not-found";
 
-interface Post {
-  id: number;
-  title: string;
-  slug: string;
-  excerpt: string;
-  body: string;
-  coverImageUrl: string | null;
-  publishedAt: string | null;
-}
-
-function formatDate(dateStr: string | null) {
-  if (!dateStr) return "";
-  return new Date(dateStr).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-
-function readingTime(html: string) {
-  const words = html.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 220));
-}
-
-interface Props {
-  params: { slug: string };
-}
-
-export default function BlogPost({ params }: Props) {
-  const { slug } = params;
-  const [post, setPost] = useState<Post | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    setNotFound(false);
-    fetch(`/api/posts/${slug}`)
-      .then((r) => {
-        if (r.status === 404) {
-          setNotFound(true);
-          setLoading(false);
-          return null;
-        }
-        return r.json();
-      })
-      .then((data) => {
-        if (data) setPost(data);
-        setLoading(false);
-      })
-      .catch(() => {
-        setNotFound(true);
-        setLoading(false);
-      });
-  }, [slug]);
-
-  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
-
-  function copyLink() {
-    navigator.clipboard.writeText(pageUrl).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }
-
-  if (loading) {
-    return (
-      <>
-        <SiteHeader />
-        <main className="max-w-2xl mx-auto px-5 py-20 animate-pulse space-y-4">
-          <div className="h-4 bg-stone-100 rounded w-1/4" />
-          <div className="h-10 bg-stone-100 rounded w-3/4" />
-          <div className="h-4 bg-stone-100 rounded w-full" />
-          <div className="h-4 bg-stone-100 rounded w-5/6" />
-        </main>
-      </>
-    );
-  }
-
-  if (notFound || !post) {
-    return (
-      <>
-        <SiteHeader />
-        <main className="max-w-2xl mx-auto px-5 py-20 text-center">
-          <h1 className="font-sans text-3xl font-bold text-[#111111] mb-4">Post not found</h1>
-          <Link href="/blog" className="text-[#006837] hover:underline">
-            ← Back to articles
-          </Link>
-        </main>
-      </>
-    );
-  }
-
+/** Also rendered at build time with placeholder text, which the server swaps for the real article. */
+export function ArticleView({
+  post,
+  date = formatDate(post.publishedAt),
+  minutes = readingTime(post.body),
+}: {
+  post: Post;
+  date?: string;
+  minutes?: string;
+}) {
   return (
-    <>
+    <div className="site">
       <SEO
-        title={`${post.title} | EDH Landscaping Articles`}
+        title={`${post.title} | EDH Landscaping`}
         description={post.excerpt}
         path={`/blog/${post.slug}`}
         pageType="article"
         image={post.coverImageUrl ?? undefined}
         article={{ publishedAt: post.publishedAt }}
+        crumbs={[
+          { name: "Articles", path: "/blog" },
+          { name: post.title, path: `/blog/${post.slug}` },
+        ]}
       />
       <SiteHeader />
-
-      <main className="blog-post-page">
+      <main id="main" className="blog-post-page">
         <header className="blog-post-masthead">
           <div className="blog-post-masthead-inner">
-            <Link href="/blog" className="blog-back-link">
-              <ArrowLeft className="w-4 h-4" /> Articles
-            </Link>
-            <div className="blog-post-meta">
-              <Calendar className="w-4 h-4" />
-              <time>{formatDate(post.publishedAt)}</time>
-              <span aria-hidden="true">·</span>
-              <span>{readingTime(post.body)} min read</span>
-              <span aria-hidden="true">·</span>
-              <span>EDH Landscaping</span>
-            </div>
+            <a href="/blog" className="blog-back-link">
+              <ArrowLeft size={16} aria-hidden="true" /> Articles
+            </a>
             <h1>{post.title}</h1>
-            {post.excerpt && <p className="blog-post-deck">{post.excerpt}</p>}
+            <p className="blog-post-deck">{post.excerpt}</p>
+            <p className="blog-post-meta">
+              <time dateTime={post.publishedAt ?? undefined}>{date}</time>
+              <span>{minutes} min read</span>
+            </p>
           </div>
         </header>
-
         <div className="blog-post-wrap">
           {post.coverImageUrl && (
             <figure className="blog-cover-frame">
-              <img src={post.coverImageUrl} alt={post.title} className="blog-cover-image" />
+              <img src={post.coverImageUrl} alt="" className="blog-cover-image" />
             </figure>
           )}
-
           <div className="blog-reading-layout">
             <article>
-              <div
-                className="blog-article-body"
-                dangerouslySetInnerHTML={{ __html: post.body }}
-              />
-
-              <div className="blog-share-row">
-                <p>Share this article</p>
-                <div>
-                  <a
-                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(post.title)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Twitter className="w-4 h-4" /> X
-                  </a>
-                  <a
-                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Facebook className="w-4 h-4" /> Facebook
-                  </a>
-                  <button onClick={copyLink}>
-                    {copied ? <><Check className="w-4 h-4" /> Copied</> : <><Link2 className="w-4 h-4" /> Copy link</>}
-                  </button>
-                </div>
-              </div>
+              <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: post.body }} />
             </article>
-
-            <aside className="blog-quote-card" aria-label="Get a landscaping quote">
-              <p className="blog-quote-card-title">Want help with the yard?</p>
-              <p>Build a starting residential estimate, or send us a commercial property for a walkthrough.</p>
-              <a className="blog-quote-primary" href="/">
-                Residential estimate <ArrowRight className="w-4 h-4" />
+            <aside className="blog-quote-card" aria-label="Request a quote">
+              <p className="blog-quote-card-title">Want help with your yard?</p>
+              <p>Tell us what it needs and we'll text or call with a price.</p>
+              <a className="btn btn-go" href="/#request">
+                Request a quote
               </a>
-              <a className="blog-quote-secondary" href="/commercial-hoa">
-                Commercial &amp; HOA
-              </a>
-              <a className="blog-quote-phone" href="tel:9168472095">
-                Call (916) 847-2095
+              <a className="blog-quote-phone" href={PHONE_HREF}>
+                Call {PHONE_DISPLAY}
               </a>
             </aside>
           </div>
         </div>
       </main>
-    </>
+      <SiteFooter />
+    </div>
+  );
+}
+
+export default function BlogPost({ params }: { params: { slug: string } }) {
+  const { slug } = params;
+  const [post, setPost] = useState<Post | null>(() => pagePost(slug));
+  const [state, setState] = useState<"loading" | "missing" | "failed">("loading");
+
+  useEffect(() => {
+    if (pagePost(slug)) return;
+    fetch(`/api/posts/${encodeURIComponent(slug)}`)
+      .then(async (response) => {
+        if (response.status === 404) return setState("missing");
+        if (!response.ok) throw new Error(String(response.status));
+        setPost(await response.json());
+      })
+      .catch(() => setState("failed"));
+  }, [slug]);
+
+  if (post) return <ArticleView post={post} />;
+  if (state === "missing") return <NotFound />;
+  return (
+    <div className="site">
+      <SiteHeader />
+      <main id="main" className="sec sec-first" style={{ minHeight: "60vh" }}>
+        {state === "failed" ? (
+          <p>The article didn't load. Refresh the page to try again.</p>
+        ) : (
+          <p>Loading the article…</p>
+        )}
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

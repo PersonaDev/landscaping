@@ -8,6 +8,7 @@ import {
   DollarSign, ChevronUp, ChevronDown, Grip,
   ShieldCheck, ShieldAlert, KeyRound, Download, Copy, Check, Clock3
 } from "lucide-react";
+import { RequestsInbox } from "../components/RequestsInbox";
 import type { PlanConfig, FreqOption, ScopeOption, ServiceItem } from "../lib/quote";
 
 interface Post {
@@ -975,7 +976,7 @@ function TwoFactorSettings() {
   );
 }
 
-type AdminTab = "posts" | "plan" | "security";
+type AdminTab = "requests" | "posts" | "plan" | "security";
 
 export default function Admin() {
   const [authState, setAuthState] = useState<"loading" | "in" | "out">("loading");
@@ -983,7 +984,7 @@ export default function Admin() {
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState<Post | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [tab, setTab] = useState<AdminTab>("posts");
+  const [tab, setTab] = useState<AdminTab>("requests");
 
   const fetchPosts = useCallback(async () => {
     setLoading(true);
@@ -1067,7 +1068,7 @@ export default function Admin() {
   return (
     <>
       <Helmet>
-        <title>Admin | EDH Landscaping Articles</title>
+        <title>Admin | EDH Landscaping</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <div className="min-h-screen bg-[#f5f3ee]">
@@ -1079,7 +1080,7 @@ export default function Admin() {
               </div>
               <div>
                 <p className="font-semibold text-[#111111] text-sm leading-none">EDH Landscaping</p>
-                <p className="text-stone-400 text-[11px] leading-none mt-0.5">Articles Admin</p>
+                <p className="text-stone-400 text-[11px] leading-none mt-0.5">Admin</p>
               </div>
             </div>
             <button
@@ -1094,7 +1095,7 @@ export default function Admin() {
         <main className="max-w-4xl mx-auto px-5 py-10">
 
           <div className="flex items-center gap-1 mb-6 sm:mb-8 bg-stone-100 rounded-xl p-1 w-full sm:w-fit overflow-x-auto">
-            {([["posts", "Articles"], ["plan", "Plan Builder"], ["security", "Security"]] as const).map(([key, label]) => (
+            {([["requests", "Requests"], ["posts", "Articles"], ["plan", "Plan Builder"], ["security", "Security"]] as const).map(([key, label]) => (
               <button
                 key={key}
                 onClick={() => setTab(key)}
@@ -1108,6 +1109,8 @@ export default function Admin() {
               </button>
             ))}
           </div>
+
+          {tab === "requests" && <RequestsInbox onSignedOut={() => setAuthState("out")} />}
 
           {tab === "posts" && (
             <>
