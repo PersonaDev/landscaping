@@ -9,7 +9,7 @@ import {
   ShieldCheck, ShieldAlert, KeyRound, Download, Copy, Check, Clock3
 } from "lucide-react";
 import { RequestsInbox } from "../components/RequestsInbox";
-import type { PlanConfig, FreqOption, ScopeOption, ServiceItem } from "../lib/quote";
+import type { PlanConfig, FreqOption, ScopeOption, ServiceItem, SizeOption } from "../lib/quote";
 
 interface Post {
   id: number;
@@ -484,6 +484,11 @@ function PlanConfigEditor() {
     setConfig({ ...config, scopes: config.scopes.filter((_, i) => i !== index) });
   }
 
+  const sizes = config?.sizes ?? [];
+  function setSizes(next: SizeOption[]) {
+    if (config) setConfig({ ...config, sizes: next });
+  }
+
   function updateService(index: number, field: keyof ServiceItem, value: any) {
     if (!config) return;
     const updated = [...config.services];
@@ -619,6 +624,55 @@ function PlanConfigEditor() {
           className="mt-3 flex items-center gap-1.5 text-[#006837] text-sm font-medium hover:underline"
         >
           <Plus className="w-4 h-4" /> Add service level
+        </button>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-stone-100 p-6">
+        <h3 className="font-bold text-[#111111] text-[15px] mb-1 flex items-center gap-2">
+          <DollarSign className="w-4 h-4 text-[#006837]" />
+          Bigger lots
+        </h3>
+        <p className="text-stone-500 text-sm mb-4">
+          The site measures each customer's lot. Add a row for each size that costs more, and the
+          form adds it to their price. With no rows, customers see your starting prices.
+        </p>
+        <div className="space-y-3">
+          {sizes.map((size, i) => (
+            <div key={i} className="flex flex-wrap items-center gap-2 p-3 bg-stone-50 rounded-xl text-sm">
+              {(["over", "add"] as const).map((field) => (
+                <label key={field} className="flex items-center gap-2">
+                  {field === "over" ? "Lots over" : "add $"}
+                  <input
+                    type="number"
+                    min={0}
+                    value={size[field] || ""}
+                    onChange={(e) =>
+                      setSizes(
+                        sizes.map((old, at) =>
+                          at === i ? { ...old, [field]: Number(e.target.value) || 0 } : old,
+                        ),
+                      )
+                    }
+                    className="w-28 border border-stone-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#006837] focus:border-transparent"
+                  />
+                  {field === "over" ? "sq ft" : "a month"}
+                </label>
+              ))}
+              <button
+                onClick={() => setSizes(sizes.filter((_, at) => at !== i))}
+                aria-label="Remove this size"
+                className="ml-auto p-1.5 text-stone-400 hover:text-red-500 transition-colors"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+        <button
+          onClick={() => setSizes([...sizes, { over: 0, add: 0 }])}
+          className="mt-3 flex items-center gap-1.5 text-[#006837] text-sm font-medium hover:underline"
+        >
+          <Plus className="w-4 h-4" /> Add a size
         </button>
       </div>
 

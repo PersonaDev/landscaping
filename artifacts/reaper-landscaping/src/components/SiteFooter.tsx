@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
-import { Phone } from "lucide-react";
-import { AREAS, PHONE_DISPLAY, PHONE_HREF, SERVICES } from "../lib/site";
+import { PHONE_DISPLAY, PHONE_HREF } from "../lib/site";
+import { Towns } from "./Towns";
 
-export function SiteFooter({ quoteHref = "/#request" }: { quoteHref?: string }) {
+export function SiteFooter({
+  quoteHref = "/#request",
+  action = "Get a price",
+}: {
+  quoteHref?: string;
+  action?: string;
+}) {
   // The bar would cover the form it points to, so it steps aside while the form is on screen.
-  const [formVisible, setFormVisible] = useState(false);
+  const [formVisible, setFormVisible] = useState(quoteHref === "#request");
   useEffect(() => {
-    const form = document.getElementById("request");
+    const form = document.querySelector(".hero");
     if (!form) return;
     const observer = new IntersectionObserver(([entry]) => setFormVisible(entry.isIntersecting));
     observer.observe(form);
@@ -16,45 +22,33 @@ export function SiteFooter({ quoteHref = "/#request" }: { quoteHref?: string }) 
   return (
     <>
       <footer className="sf">
-        <div className="sf-in">
-          <address>
-            <strong>EDH Landscaping</strong>
-            <span>El Dorado Hills, CA 95762</span>
-            <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>
-          </address>
-          <nav aria-label="Services">
-            <h2>Services</h2>
-            {SERVICES.map((service) => (
-              <a key={service.slug} href={`/services/${service.slug}`}>
-                {service.name}
-              </a>
-            ))}
-            <a href="/commercial-hoa">Commercial &amp; HOA</a>
-          </nav>
-          <nav aria-label="Areas">
-            <h2>Areas</h2>
-            <a href="/">El Dorado Hills</a>
-            {AREAS.map((area) => (
-              <a key={area.slug} href={`/areas/${area.slug}`}>
-                {area.name}
-              </a>
-            ))}
-          </nav>
-          <nav aria-label="More">
-            <h2>More</h2>
-            <a href="/testimonials">Reviews</a>
-            <a href="/blog">Articles</a>
-            <a href="/privacy">Privacy</a>
-          </nav>
+        <div className="wrap">
+          <div className="sf-top">
+            <p>
+              Call or text
+              <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>
+            </p>
+            <a className="btn" href={quoteHref}>
+              {action}
+            </a>
+          </div>
+          <Towns />
+          <div className="sf-end">
+            <span>EDH Landscaping, El Dorado Hills, CA 95762</span>
+            <nav aria-label="More">
+              <a href="/services">Services</a>
+              <a href="/commercial-hoa">Commercial and HOA</a>
+              <a href="/testimonials">Reviews</a>
+              <a href="/blog">Articles</a>
+              <a href="/privacy">Privacy</a>
+            </nav>
+          </div>
         </div>
-        <p className="sf-end">© {new Date().getFullYear()} EDH Landscaping</p>
       </footer>
       <div className="mb" data-away={formVisible}>
-        <a className="btn btn-quiet" href={PHONE_HREF}>
-          <Phone size={18} aria-hidden="true" /> Call
-        </a>
-        <a className="btn btn-go" href={quoteHref}>
-          Request a quote
+        <a href={PHONE_HREF}>Call</a>
+        <a className="btn" href={quoteHref}>
+          {action}
         </a>
       </div>
     </>

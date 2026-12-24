@@ -13,7 +13,8 @@ interface QuoteRequest {
   services: string[];
   frequency: string;
   details: string;
-  contactBy: "text" | "call";
+  contactBy: "text" | "call" | "";
+  yard: { lotSqFt: number; greenSqFt: number | null } | null;
   page: string;
   status: Status;
   notes: string;
@@ -173,13 +174,20 @@ export function RequestsInbox({ onSignedOut }: { onSignedOut: () => void }) {
             <p className="mt-1">
               <a
                 className="text-[#006837] underline underline-offset-2"
-                href={`https://maps.google.com/?q=${encodeURIComponent(request.address)}`}
+                href={`https://maps.google.com/?t=k&q=${encodeURIComponent(request.address)}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {request.address}
               </a>
             </p>
+            {request.yard && (
+              <p className="mt-1">
+                {request.yard.lotSqFt.toLocaleString("en-US")} sq ft lot
+                {request.yard.greenSqFt &&
+                  `, about ${request.yard.greenSqFt.toLocaleString("en-US")} sq ft of lawn and plants`}
+              </p>
+            )}
             {request.details && <p className="mt-2 whitespace-pre-wrap">{request.details}</p>}
             {request.email && (
               <p className="mt-2">
@@ -190,7 +198,8 @@ export function RequestsInbox({ onSignedOut }: { onSignedOut: () => void }) {
             )}
 
             <p className="mt-3 text-[15px] text-stone-600">
-              {showPhone(request.phone)}. Wants a {request.contactBy}.
+              {showPhone(request.phone)}
+              {request.contactBy && `. Wants a ${request.contactBy}.`}
             </p>
             <div className="mt-2 flex gap-2">
               {(request.contactBy === "call" ? ["call", "text"] : ["text", "call"]).map((way, index) => (

@@ -1,6 +1,12 @@
-import type { AreaInfo } from "../lib/site";
+import type { SourceLink } from "../lib/site";
 
-export function LocalNotes({ notes }: { notes: AreaInfo["notes"] }) {
+interface Note {
+  heading: string;
+  body: string;
+  source?: SourceLink;
+}
+
+export function Notes({ notes }: { notes: Note[] }) {
   return (
     <dl className="notes">
       {notes.map((note) => (

@@ -1,18 +1,14 @@
-import { Plus } from "lucide-react";
 import type { QA } from "../lib/site";
 
 export function Faq({ items }: { items: QA[] }) {
   return (
-    <div className="faq">
+    <dl className="notes">
       {items.map((item) => (
-        <details key={item.q}>
-          <summary>
-            {item.q}
-            <Plus size={20} aria-hidden="true" />
-          </summary>
-          <p>{item.a}</p>
-        </details>
+        <div key={item.q}>
+          <dt>{item.q}</dt>
+          <dd>{item.a}</dd>
+        </div>
       ))}
-    </div>
+    </dl>
   );
 }

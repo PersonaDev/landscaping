@@ -2,11 +2,11 @@ import { SEO } from "../components/SEO";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
-import { LocalNotes } from "../components/LocalNotes";
+import { Notes } from "../components/Notes";
 import { Hero } from "../components/Hero";
-import { Ask, Section } from "../components/Section";
-import { Rows } from "../components/ServiceRows";
-import { Towns } from "../components/Towns";
+import { Section } from "../components/Section";
+import { Rows } from "../components/Rows";
+import { WorkPhoto } from "../components/WorkPhoto";
 import { Faq } from "../components/Faq";
 import { getArea, getService } from "../lib/site";
 import NotFound from "./not-found";
@@ -29,27 +29,31 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
         }}
         crumbs={[{ name: area.name, path: `/areas/${area.slug}` }]}
       />
-      <SiteHeader quoteHref="#request" />
+      <SiteHeader onPhoto />
       <main id="main">
         <Hero
           title={area.h1}
-          form={<RequestForm addressHint={`Street address, ${area.name}`} />}
-          yard={area.image}
+          form={<RequestForm addressHint={`Street, ${area.name}`} />}
           crumbs={
             <nav className="crumbs" aria-label="Breadcrumb">
-              <a href="/">Home</a> / <a href="/#areas">Areas</a>
+              <a href="/">Home</a> / {area.name}
             </nav>
           }
         >
-          <p>{area.intro}</p>
+          <p>Lawn care from $45 a month, no contract</p>
         </Hero>
 
         <Section>
+          <p className="lead">{area.intro}</p>
+        </Section>
+        <WorkPhoto yard={area.image} />
+
+        <Section>
           <h2>What's different about yards in {area.name}</h2>
-          <LocalNotes notes={area.notes} />
+          <Notes notes={area.notes} />
         </Section>
 
-        <Section tone="pale">
+        <Section>
           <h2>What we'd suggest here</h2>
           <Rows
             items={area.popular.map(({ slug, why }) => ({
@@ -61,17 +65,9 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
         </Section>
 
         <Section>
-          <div className="asked">
-            <h2>Questions from {area.name}</h2>
-            <Faq items={area.faq} />
-          </div>
+          <h2>Questions from {area.name}</h2>
+          <Faq items={area.faq} />
         </Section>
-
-        <Section tone="pale">
-          <h2>Other towns nearby</h2>
-          <Towns current={area.name} />
-        </Section>
-        <Ask />
       </main>
       <SiteFooter quoteHref="#request" />
     </div>

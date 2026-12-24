@@ -1,14 +1,3 @@
-import { SERVICES } from "../lib/site";
-
-const ROWS = [
-  ...SERVICES.map(({ slug, name, line }) => ({ href: `/services/${slug}`, name, line })),
-  {
-    href: "/commercial-hoa",
-    name: "Commercial and HOA",
-    line: "Grounds care for business properties and shared spaces.",
-  },
-];
-
 export function Rows({ items }: { items: { href: string; name: string; line: string }[] }) {
   return (
     <ul className="rows">
@@ -23,5 +12,3 @@ export function Rows({ items }: { items: { href: string; name: string; line: str
     </ul>
   );
 }
-
-export const ServiceRows = () => <Rows items={ROWS} />;

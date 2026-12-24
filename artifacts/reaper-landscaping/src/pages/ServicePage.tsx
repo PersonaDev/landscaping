@@ -3,11 +3,11 @@ import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
 import { Hero } from "../components/Hero";
-import { Ask, Section } from "../components/Section";
-import { Story } from "../components/Story";
-import { Rows } from "../components/ServiceRows";
-import { Towns } from "../components/Towns";
+import { Section } from "../components/Section";
+import { Notes } from "../components/Notes";
+import { Rows } from "../components/Rows";
 import { Included } from "../components/Included";
+import { WorkPhoto } from "../components/WorkPhoto";
 import { Faq } from "../components/Faq";
 import { getService } from "../lib/site";
 import NotFound from "./not-found";
@@ -32,33 +32,34 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
           { name: service.name, path: `/services/${service.slug}` },
         ]}
       />
-      <SiteHeader quoteHref="#request" />
+      <SiteHeader onPhoto />
       <main id="main">
         <Hero
           title={service.h1}
           form={<RequestForm service={service.name} />}
-          yard={service.image ?? "front"}
-          plain={!service.image}
           crumbs={
             <nav className="crumbs" aria-label="Breadcrumb">
               <a href="/">Home</a> / <a href="/services">Services</a>
             </nav>
           }
         >
-          <p>{service.intro}</p>
+          <p>{service.line}</p>
         </Hero>
+
+        <Section>
+          <p className="lead">{service.intro}</p>
+        </Section>
+        {service.image && <WorkPhoto yard={service.image} />}
 
         <Section>
           <h2>What's included</h2>
           <Included items={service.includes} />
-          <Story sections={service.sections} />
+          <Notes notes={service.sections} />
         </Section>
 
-        <Section tone="pale">
-          <div className="asked">
-            <h2>Questions</h2>
-            <Faq items={service.faq} />
-          </div>
+        <Section>
+          <h2>Questions</h2>
+          <Faq items={service.faq} />
         </Section>
 
         <Section>
@@ -70,11 +71,6 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
             })}
           />
         </Section>
-        <Section tone="pale">
-          <h2>Where we work</h2>
-          <Towns />
-        </Section>
-        <Ask />
       </main>
       <SiteFooter quoteHref="#request" />
     </div>

@@ -1,7 +1,6 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Hero } from "@/components/Hero";
-import { Ask } from "@/components/Section";
 import { SEO } from "@/components/SEO";
 import { REVIEWS } from "@/lib/reviews";
 
@@ -16,7 +15,7 @@ export default function Testimonials() {
       <SiteHeader />
       <main id="main">
         <Hero title="What customers say" />
-        <section className="sec">
+        <section className="section wrap">
           <ul className="quotes">
             {REVIEWS.map((review) => (
               <li key={review.name}>
@@ -29,7 +28,6 @@ export default function Testimonials() {
             ))}
           </ul>
         </section>
-        <Ask href="/#request" />
       </main>
       <SiteFooter />
     </div>

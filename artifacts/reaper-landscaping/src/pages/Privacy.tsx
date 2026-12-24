@@ -15,14 +15,21 @@ export default function Privacy() {
       <SiteHeader />
       <main id="main">
         <Hero title="Privacy" />
-        <section className="sec prose">
+        <section className="section wrap"><div className="prose">
           <p>Last updated December 24, 2026</p>
           <h2>What we collect</h2>
           <p>
-            When you send a request we keep what you type: your name, phone number, email if you
-            give it, the property address, the jobs you picked and your notes. We also keep the page
+            When you send a request we keep what you type: your name, phone number, the property
+            address, the jobs you picked and your notes. We also keep the size of the lot, the page
             you sent it from and a scrambled form of your internet address, which helps us block
             spam.
+          </p>
+          <h2>Looking up your yard</h2>
+          <p>
+            When you enter an address, our website looks it up in public county property records and
+            gets a public aerial photo of the lot, so we can show it to you and measure it. Those
+            services receive the address or the location, but not your name or phone number. We keep
+            nothing from the lookup unless you send the request.
           </p>
           <h2>What we use it for</h2>
           <p>
@@ -42,6 +49,7 @@ export default function Privacy() {
             Call or text <a href={PHONE_HREF}>{PHONE_DISPLAY}</a> and ask. If we change this page,
             we'll change the date at the top.
           </p>
+          </div>
         </section>
       </main>
       <SiteFooter />

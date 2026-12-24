@@ -16,10 +16,18 @@ export interface ServiceItem {
   minScope: number;
 }
 
+/** Lots bigger than this many square feet cost this much more a month. */
+export interface SizeOption {
+  over: number;
+  add: number;
+}
+
 export interface PlanConfig {
   frequencies: FreqOption[];
   scopes: ScopeOption[];
   services: ServiceItem[];
+  /** Empty until the owner sets them in the admin. Prices are then shown as starting prices. */
+  sizes?: SizeOption[];
 }
 
 /** Shown until the saved plan loads. Keep in step with DEFAULT_PLAN_CONFIG in api/handler.js. */
@@ -55,8 +63,17 @@ export function calcPrice(
   return (frequencies[freq]?.price ?? 45) + (scopes[scope]?.addon ?? 0);
 }
 
-/** ", 2 visits" from a plan text such as "bi-weekly (2x/month)". Empty when the text has no count. */
+/** The extra for a lot this size: the biggest step it passes. */
+export function sizeAddon(lotSqFt: number, sizes: SizeOption[] = []) {
+  const passed = sizes.filter((size) => size.over > 0 && lotSqFt > size.over);
+  return passed.sort((a, b) => b.over - a.over)[0]?.add ?? 0;
+}
+
+/** "2 visits a month" from a plan text such as "bi-weekly (2x/month)". */
 export function visits(frequency: FreqOption) {
   const count = frequency.text.match(/(\d+)x\/month/)?.[1];
-  return count ? `, ${count} visit${count === "1" ? "" : "s"}` : "";
+  return count ? `${count} visit${count === "1" ? "" : "s"} a month` : frequency.label;
 }
+
+export const dollars = (amount: number) =>
+  `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;

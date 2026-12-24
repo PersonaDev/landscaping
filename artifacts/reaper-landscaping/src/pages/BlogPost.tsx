@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { SEO } from "../components/SEO";
@@ -36,7 +35,7 @@ export function ArticleView({
         <header className="blog-post-masthead">
           <div className="blog-post-masthead-inner">
             <a href="/blog" className="blog-back-link">
-              <ArrowLeft size={16} aria-hidden="true" /> Articles
+              Articles
             </a>
             <h1>{post.title}</h1>
             <p className="blog-post-deck">{post.excerpt}</p>
@@ -56,11 +55,11 @@ export function ArticleView({
             <article>
               <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: post.body }} />
             </article>
-            <aside className="blog-quote-card" aria-label="Request a quote">
+            <aside className="blog-quote-card" aria-label="Get a price">
               <p className="blog-quote-card-title">Want help with your yard?</p>
-              <p>Tell us what it needs and we'll text or call with a price.</p>
-              <a className="btn btn-go" href="/#request">
-                Request a quote
+              <p>Enter your address and see what it costs.</p>
+              <a className="btn" href="/#request">
+                Get a price
               </a>
               <a className="blog-quote-phone" href={PHONE_HREF}>
                 Call {PHONE_DISPLAY}
@@ -95,7 +94,7 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
   return (
     <div className="site">
       <SiteHeader />
-      <main id="main" className="sec sec-first" style={{ minHeight: "60vh" }}>
+      <main id="main" className="section wrap" style={{ minHeight: "60vh" }}>
         {state === "failed" ? (
           <p>The article didn't load. Refresh the page to try again.</p>
         ) : (

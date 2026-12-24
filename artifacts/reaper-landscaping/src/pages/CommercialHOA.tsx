@@ -3,10 +3,9 @@ import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
 import { Hero } from "../components/Hero";
-import { Ask, Section } from "../components/Section";
+import { Section } from "../components/Section";
 import { Included } from "../components/Included";
-import { Story } from "../components/Story";
-import { Towns } from "../components/Towns";
+import { Notes } from "../components/Notes";
 import { Faq } from "../components/Faq";
 import type { QA } from "../lib/site";
 
@@ -71,48 +70,33 @@ export default function CommercialHOA() {
           ],
         }}
       />
-      <SiteHeader quoteHref="#request" />
+      <SiteHeader onPhoto />
       <main id="main">
         <Hero
           title="Commercial and HOA landscaping in El Dorado Hills"
           form={
             <RequestForm
               service="Commercial or HOA property"
-              heading="Request a walkthrough"
-              addressHint="Property address and town"
+              addressLabel="Address of the property"
+              action="Request a walkthrough"
             />
           }
         >
-          <p>
-            We'll walk the property with you, agree what needs doing and how often, then send a
-            quote.
-          </p>
+          <p>We'll walk the property with you, then send a quote</p>
         </Hero>
 
         <Section>
           <h2>What we look after</h2>
           <Included items={INCLUDED} />
-          <Story sections={STORY} />
-        </Section>
-
-        <Section tone="pale">
-          <div className="asked">
-            <h2>Questions</h2>
-            <Faq items={FAQ} />
-          </div>
+          <Notes notes={STORY} />
         </Section>
 
         <Section>
-          <h2>Where we work</h2>
-          <Towns />
+          <h2>Questions</h2>
+          <Faq items={FAQ} />
         </Section>
-        <Ask
-          title="Tell us about the property"
-          text="Send the address and what needs doing. We'll text or call to set up a walkthrough."
-          label="Request a walkthrough"
-        />
       </main>
-      <SiteFooter quoteHref="#request" />
+      <SiteFooter quoteHref="#request" action="Request a walkthrough" />
     </div>
   );
 }

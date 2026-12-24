@@ -1,23 +1,23 @@
-import { AREAS } from "../lib/site";
-
-const OTHERS = ["Roseville", "Rocklin", "Sacramento"];
+import { Fragment } from "react";
+import { AREAS, OTHER_AREAS } from "../lib/site";
 
 /** Towns with their own page are links. */
-export function Towns({ current = "El Dorado Hills" }: { current?: string }) {
-  const linked = [
+export function Towns() {
+  const towns = [
     { name: "El Dorado Hills", href: "/" },
     ...AREAS.map((area) => ({ name: area.name, href: `/areas/${area.slug}` })),
+    ...OTHER_AREAS.map((name) => ({ name, href: "" })),
   ];
   return (
-    <ul className="towns">
-      {linked.map(({ name, href }) => (
-        <li key={name}>{name === current ? <span>{name}</span> : <a href={href}>{name}</a>}</li>
+    <p className="towns">
+      We work in{" "}
+      {towns.map(({ name, href }, index) => (
+        <Fragment key={name}>
+          {index > 0 && (index === towns.length - 1 ? " and " : ", ")}
+          {href ? <a href={href}>{name}</a> : name}
+        </Fragment>
       ))}
-      {OTHERS.map((name) => (
-        <li key={name}>
-          <span>{name}</span>
-        </li>
-      ))}
-    </ul>
+      .
+    </p>
   );
 }

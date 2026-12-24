@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { Hero } from "../components/Hero";
-import { Ask } from "../components/Section";
 import { SEO } from "../components/SEO";
 import { formatDate, pagePosts, type PostCard } from "../lib/posts";
 
@@ -35,7 +34,7 @@ export default function BlogIndex() {
         <Hero title="Articles">
           <p>Lawn care and yard advice for homes and shared spaces around here.</p>
         </Hero>
-        <section className="sec">
+        <section className="section wrap">
           {posts && posts.length > 0 && (
             <ul className="posts">
               {posts.map((post) => (
@@ -70,7 +69,6 @@ export default function BlogIndex() {
           )}
           {posts?.length === 0 && <p className="after">No articles yet.</p>}
         </section>
-        <Ask href="/#request" />
       </main>
       <SiteFooter />
     </div>

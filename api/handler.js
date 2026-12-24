@@ -8,6 +8,7 @@ const jwt = require("jsonwebtoken");
 const { Pool } = require("pg");
 const scheduledPosts = require("./scheduled-posts");
 const siteRoutes = require("./site-routes.json");
+const { lookUpYard } = require("./_yard");
 
 const app = express();
 app.use(cors());
@@ -549,6 +550,32 @@ app.get("/api/feed.xml", async (_req, res) => {
 
 // ── Quote requests ───────────────────────────────────────────────────────────
 
+const LOOKUPS_PER_HOUR = 30;
+/** Recent lookups by visitor. Each running copy of the server keeps its own, which is enough here. */
+const lookups = new Map();
+
+function tooManyLookups(ip) {
+  const hourAgo = Date.now() - 60 * 60 * 1000;
+  for (const [key, times] of lookups) if (times.at(-1) < hourAgo) lookups.delete(key);
+  const times = (lookups.get(ip) ?? []).filter((time) => time > hourAgo);
+  if (times.length >= LOOKUPS_PER_HOUR) return true;
+  lookups.set(ip, [...times, Date.now()]);
+  return false;
+}
+
+// A POST, so the address never ends up in a web address or a server log.
+app.post("/api/yard", async (req, res) => {
+  const address = typeof req.body?.address === "string" ? req.body.address : "";
+  if (tooManyLookups(req.ip || "")) return res.status(429).json({ error: "Too many lookups" });
+  res.set("Cache-Control", "no-store");
+  try {
+    res.json({ yard: await lookUpYard(address) });
+  } catch (err) {
+    console.error("[yard] lookup failed:", err.message);
+    res.status(502).json({ error: "The yard could not be looked up" });
+  }
+});
+
 const REQUEST_STATUSES = ["New", "Contacted", "Quoted", "Won", "Lost"];
 const REQUESTS_PER_HOUR = 5;
 
@@ -566,7 +593,8 @@ function ensureRequestsTable() {
          services   JSONB NOT NULL,
          frequency  TEXT NOT NULL DEFAULT '',
          details    TEXT NOT NULL DEFAULT '',
-         contact_by TEXT NOT NULL DEFAULT 'text',
+         yard       JSONB,
+         contact_by TEXT NOT NULL DEFAULT '',
          page       TEXT NOT NULL DEFAULT '',
          ip_hash    TEXT NOT NULL DEFAULT '',
          status     TEXT NOT NULL DEFAULT 'New',
@@ -581,12 +609,23 @@ function ensureRequestsTable() {
   return requestsTable;
 }
 
-const REQUEST_COLUMNS = `id, name, phone, email, address, services, frequency, details,
+const REQUEST_COLUMNS = `id, name, phone, email, address, services, frequency, details, yard,
   contact_by AS "contactBy", page, status, notes, created_at AS "createdAt"`;
 
 function cleanText(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
+
+/** What we measured for this address. Only shown to the owner, so a wrong number does no harm. */
+function readYard(yard) {
+  const size = (value) => (Number.isFinite(value) && value > 0 && value < 1e9 ? Math.round(value) : null);
+  const lotSqFt = size(yard?.lotSqFt);
+  return lotSqFt && { lotSqFt, greenSqFt: size(yard.greenSqFt) };
+}
+
+const yardText = ({ lotSqFt, greenSqFt }) =>
+  `${lotSqFt.toLocaleString("en-US")} sq ft lot` +
+  (greenSqFt ? `, about ${greenSqFt.toLocaleString("en-US")} sq ft of lawn and plants` : "");
 
 function readRequest(body) {
   const phone = cleanText(body.phone, 30).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
@@ -599,9 +638,10 @@ function readRequest(body) {
       .map((service) => cleanText(service, 60))
       .filter(Boolean)
       .slice(0, 12),
-    frequency: cleanText(body.frequency, 60),
+    frequency: cleanText(body.frequency, 100),
     details: cleanText(body.details, 1500),
-    contactBy: body.contactBy === "call" ? "call" : "text",
+    contactBy: ["call", "text"].includes(body.contactBy) ? body.contactBy : "",
+    yard: readYard(body.yard),
     page: cleanText(body.page, 200),
   };
   if (request.name.length < 2) return { error: "Enter your name" };
@@ -621,11 +661,12 @@ async function sendRequestAlert(request) {
   if (!alertsReady()) return;
   const text = [
     `${request.name} wants a quote.`,
-    `${request.contactBy === "call" ? "Call" : "Text"} them at ${request.phone}.`,
+    `Phone: ${request.phone}`,
     "",
     `Jobs: ${request.services.join(", ")}`,
-    request.frequency ? `How often: ${request.frequency}` : null,
+    request.frequency ? `Lawn care plan: ${request.frequency}` : null,
     `Address: ${request.address}`,
+    request.yard ? `Yard: ${yardText(request.yard)}` : null,
     request.email ? `Email: ${request.email}` : null,
     request.details ? `Notes: ${request.details}` : null,
     "",
@@ -679,8 +720,8 @@ app.post("/api/requests", async (req, res) => {
     }
     await pool.query(
       `INSERT INTO quote_requests
-         (name, phone, email, address, services, frequency, details, contact_by, page, ip_hash)
-       VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10)`,
+         (name, phone, email, address, services, frequency, details, contact_by, page, ip_hash, yard)
+       VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11::jsonb)`,
       [
         request.name,
         request.phone,
@@ -692,6 +733,7 @@ app.post("/api/requests", async (req, res) => {
         request.contactBy,
         request.page,
         ipHash,
+        request.yard && JSON.stringify(request.yard),
       ],
     );
   } catch (err) {

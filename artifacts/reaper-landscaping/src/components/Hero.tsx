@@ -1,49 +1,41 @@
 import type { ReactNode } from "react";
-import { PHONE_DISPLAY, PHONE_HREF } from "../lib/site";
-import { WorkPhoto, type Yard } from "./WorkPhoto";
 
 interface Props {
   title: string;
   crumbs?: ReactNode;
+  /** One short line under the title. */
   children?: ReactNode;
   form?: ReactNode;
-  /** The finished yard that fills the other half of the screen. */
-  yard?: Yard;
-  /** Leave out the before photo. */
-  plain?: boolean;
+  /** The biggest title size, for the home page's short title. */
+  big?: boolean;
 }
 
-/** The top of every page: what it is, how to call, the form, and a yard we finished. */
-export function Hero({ title, crumbs, children, form, yard, plain }: Props) {
+/** The top of every page. With a form, one calm photo fills the screen behind it. */
+export function Hero({ title, crumbs, children, form, big }: Props) {
   if (!form) {
     return (
-      <section className="top-short">
-        <div className="wrap">
-          {crumbs}
-          <h1>{title}</h1>
-          {children}
-        </div>
+      <section className="top wrap">
+        {crumbs}
+        <h1>{title}</h1>
+        {children}
       </section>
     );
   }
   return (
-    <section className={yard ? "top" : "top top-plain"}>
-      <div className="top-copy">
+    <section className={big ? "hero hero-big" : "hero"} id="request">
+      <img
+        src="/images/hero-lawn.webp"
+        width="1024"
+        height="768"
+        alt="A mown lawn with misty hills behind it"
+        fetchPriority="high"
+      />
+      <div className="hero-copy">
         {crumbs}
         <h1>{title}</h1>
         {children}
-        <p className="top-call">
-          Call or text <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>
-        </p>
       </div>
-      <div className="top-form" id="request">
-        {form}
-      </div>
-      {yard && (
-        <div className="top-photo">
-          <WorkPhoto yard={yard} plain={plain} first />
-        </div>
-      )}
+      {form}
     </section>
   );
 }

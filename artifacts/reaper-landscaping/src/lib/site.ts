@@ -339,7 +339,7 @@ export const SERVICES: ServiceInfo[] = [
   },
 ];
 
-/** Questions on the homepage. */
+/** Questions on the services page. */
 export const FAQ_ITEMS: QA[] = [
   {
     q: "How do I pay?",
@@ -396,7 +396,7 @@ const COUNTY_OAKS: SourceLink = {
   href: "https://www.eldoradocounty.ca.gov/Land-Use/Planning-and-Building/Planning-Division/Zoning/Oak-Resources-Conservation-Ordinance",
 };
 
-/** Things a homeowner in El Dorado Hills needs to know. Shown on the homepage. */
+/** Things a homeowner in El Dorado Hills needs to know. Shown on the services page. */
 export const EDH_NOTES: AreaInfo["notes"] = [
   {
     heading: "Green cart every other week",
