@@ -336,3 +336,17 @@
   .plan-prices span { white-space: normal; }
   .plan-prices strong { font-size: 32px; }
 }
+
+/* Small phones: the name and the written number share one line without touching. */
+@media (max-width: 389px) {
+  .sh-in { padding: 0 16px; }
+  .sh-brand { font-size: 15.5px; gap: 6px; }
+  .sh-brand img { width: 39px; height: 20px; }
+  .sh-phone { font-size: 15px; }
+}
+@media (max-width: 345px) {
+  .sh-brand { font-size: 14px; gap: 5px; }
+  .sh-brand img { width: 31px; height: 16px; }
+  .sh-phone { font-size: 13.5px; }
+  .sh-menu { width: 44px; }
+}
