@@ -5,6 +5,7 @@ import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
 import { Hero } from "../components/Hero";
 import { Section } from "../components/Section";
+import { PlanMark } from "../components/PlanMark";
 import { usePlanConfig } from "../hooks/usePlanConfig";
 import { calcPrice, dollars, visits } from "../lib/quote";
 import { REVIEWS } from "../lib/reviews";
@@ -56,7 +57,10 @@ function Prices() {
             .map((service) => service.name);
           return (
             <tr key={scope.label}>
-              <th scope="row">{scope.label}</th>
+              <th scope="row">
+                {scope.label}
+                <PlanMark level={level} />
+              </th>
               <td className="prices-what">
                 {level > 0
                   ? `Everything in ${config.scopes[level - 1].label}, plus ${list(jobs)}`
@@ -135,7 +139,7 @@ export default function Home() {
           </div>
           <figcaption>
             <span>Before</span>
-            <span>After, one of our front lawns</span>
+            <span>After</span>
           </figcaption>
         </figure>
 

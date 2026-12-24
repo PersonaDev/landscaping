@@ -35,8 +35,14 @@ export function YardPhoto({
         </svg>
       </div>
       <figcaption>
-        {feet(lotSqFt)} sq ft lot
-        {greenSqFt ? `, about ${feet(greenSqFt)} sq ft of lawn and plants` : ""}
+        <span>
+          <b>{feet(lotSqFt)} sq ft</b> lot
+        </span>
+        {greenSqFt ? (
+          <span>
+            <b>About {feet(greenSqFt)} sq ft</b> of lawn and plants
+          </span>
+        ) : null}
       </figcaption>
     </figure>
   );
