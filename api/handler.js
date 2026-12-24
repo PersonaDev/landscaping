@@ -253,11 +253,12 @@ const DEFAULT_PLAN_CONFIG = {
     { name: "Front/Back Yard Mowing", minScope: 0 },
     { name: "Edging & trimming", minScope: 0 },
     { name: "Driveway blowout", minScope: 0 },
-    { name: "Weed control", minScope: 0 },
+    { name: "Hand weeding", minScope: 0 },
     { name: "Garden bed care", minScope: 1 },
     { name: "Fertilizer", minScope: 1 },
     { name: "Aeration", minScope: 1 },
-    { name: "Weed Killer", minScope: 1 },
+    { name: "Shrub trimming", minScope: 2 },
+    { name: "Monthly sprinkler check", minScope: 2 },
   ],
 };
 
@@ -281,6 +282,14 @@ function restoreThreeTierPlan(config) {
   };
 }
 
+// The business does not spray weed killer. Plans saved before that was corrected still list it.
+// Saving the plan in the admin replaces the old list, and this then does nothing.
+function withoutWeedKiller(config) {
+  const services = Array.isArray(config?.services) ? config.services : [];
+  if (!services.some((service) => service?.name === "Weed Killer")) return config;
+  return { ...config, services: DEFAULT_PLAN_CONFIG.services };
+}
+
 app.get("/api/plan-config", async (_req, res) => {
   if (!pool) return res.json(DEFAULT_PLAN_CONFIG);
   try {
@@ -297,7 +306,7 @@ app.get("/api/plan-config", async (_req, res) => {
       );
     }
 
-    res.json(config);
+    res.json(withoutWeedKiller(config));
   } catch (err) {
     console.error("[api] GET /api/plan-config error:", err.message);
     res.json(DEFAULT_PLAN_CONFIG);

@@ -9,7 +9,7 @@ export default function ServicesPage() {
     <div className="site">
       <SEO
         title="Landscaping & Lawn Care Services | EDH Landscaping"
-        description="Everything EDH Landscaping does in El Dorado Hills: lawn care, yard cleanup, trimming, mulch, sprinkler repair, weed control and sod."
+        description="Everything EDH Landscaping does in El Dorado Hills: lawn care, yard cleanup, trimming, mulch, sprinkler repair, fertilizing and sod."
         path="/services"
         crumbs={[{ name: "Services", path: "/services" }]}
       />

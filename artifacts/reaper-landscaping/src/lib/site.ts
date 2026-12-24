@@ -37,7 +37,7 @@ export const SERVICES: ServiceInfo[] = [
     h1: "Lawn care in El Dorado Hills",
     title: "Lawn Care & Mowing in El Dorado Hills, CA",
     description:
-      "Regular lawn mowing, edging and weed control in El Dorado Hills from $45 a month. No contract. Send your address and we'll confirm the price for your yard.",
+      "Regular lawn mowing, edging and hand weeding in El Dorado Hills from $45 a month. No contract. Send your address and we'll confirm the price for your yard.",
     intro:
       "We mow, edge, trim and blow off the hard surfaces on a schedule you pick. Plans start at $45 a month and there is no contract.",
     includes: [
@@ -75,7 +75,7 @@ export const SERVICES: ServiceInfo[] = [
       },
     ],
     image: "front",
-    related: ["weed-control-fertilizing", "shrub-trimming", "sod-overseeding"],
+    related: ["lawn-fertilizing", "shrub-trimming", "sod-overseeding"],
   },
   {
     slug: "yard-cleanup",
@@ -208,7 +208,7 @@ export const SERVICES: ServiceInfo[] = [
       },
     ],
     image: "walk",
-    related: ["yard-cleanup", "weed-control-fertilizing", "shrub-trimming"],
+    related: ["yard-cleanup", "lawn-fertilizing", "shrub-trimming"],
   },
   {
     slug: "sprinkler-repair",
@@ -253,17 +253,17 @@ export const SERVICES: ServiceInfo[] = [
     related: ["lawn-care", "sod-overseeding", "mulch-installation"],
   },
   {
-    slug: "weed-control-fertilizing",
-    name: "Weed control and fertilizing",
-    line: "Seasonal feeding and weed treatment for lawns and beds.",
-    h1: "Weed control and fertilizing in El Dorado Hills",
-    title: "Weed Control & Lawn Fertilizing in El Dorado Hills, CA",
+    slug: "lawn-fertilizing",
+    name: "Lawn fertilizing",
+    line: "Seasonal feeding for a thicker lawn, with weeds pulled by hand.",
+    h1: "Lawn fertilizing in El Dorado Hills",
+    title: "Lawn Fertilizing in El Dorado Hills, CA",
     description:
-      "Lawn fertilizing and weed control through the year in El Dorado Hills. Add it to a mowing plan or book it alone. Send your address for a price.",
+      "Seasonal lawn fertilizing in El Dorado Hills. Add it to a mowing plan or book it alone. Weeds pulled by hand, no weed killer. Send your address for a price.",
     intro:
       "Four visits a year, timed to how grass grows here. Add it to a mowing plan or book it by itself.",
     includes: [
-      "Early spring treatment to stop weeds sprouting",
+      "Early spring feed",
       "Late spring feed",
       "Slow-release summer feed",
       "Fall feed for the roots",
@@ -271,11 +271,11 @@ export const SERVICES: ServiceInfo[] = [
     sections: [
       {
         heading: "Why timing matters",
-        body: "A pre-emergent only works before weed seeds sprout, so late is the same as not at all. For tall fescue, University of California guidance puts feeding in March to June and September to December.",
+        body: "Grass uses food when it is growing. For tall fescue, University of California guidance puts most feeding in March to June and September to December.",
       },
       {
-        heading: "Thick grass is the best weed control",
-        body: "Weeds fill bare spots. Mowing at the right height, even watering and fall overseeding do more over a year than spraying alone.",
+        heading: "Thick grass keeps weeds out",
+        body: "Weeds fill bare spots. Mowing at the right height, even watering and fall overseeding leave them less room.",
       },
       {
         heading: "Pets and kids",
@@ -288,8 +288,8 @@ export const SERVICES: ServiceInfo[] = [
         a: "Yes. It costs less when it's added to a regular plan.",
       },
       {
-        q: "How soon will the weeds die?",
-        a: "Treated broadleaf weeds usually fade over one to three weeks. Some tough ones need a second treatment.",
+        q: "Do you spray weed killer?",
+        a: "No. We pull weeds by hand during regular visits and cleanups.",
       },
     ],
     image: "front",
@@ -335,7 +335,7 @@ export const SERVICES: ServiceInfo[] = [
         a: "Tell us the rough size and whether you want it hauled off, and we'll price it that way.",
       },
     ],
-    related: ["lawn-care", "sprinkler-repair", "weed-control-fertilizing"],
+    related: ["lawn-care", "sprinkler-repair", "lawn-fertilizing"],
   },
 ];
 
@@ -520,7 +520,7 @@ export const AREAS: AreaInfo[] = [
     ],
     popular: [
       { slug: "yard-cleanup", why: "Dry grass and brush cleared before summer, and hauled off." },
-      { slug: "weed-control-fertilizing", why: "Early spring treatment means less to cut in May." },
+      { slug: "lawn-care", why: "Regular mowing keeps grass under the 4-inch guidance." },
       { slug: "mulch-installation", why: "Covers bare clay so beds hold water and grow fewer weeds." },
     ],
     faq: [

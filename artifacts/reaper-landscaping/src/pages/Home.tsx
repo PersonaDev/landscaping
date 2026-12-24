@@ -10,6 +10,7 @@ import { LocalNotes } from "../components/LocalNotes";
 import { ClientOnly } from "../components/ClientOnly";
 import { usePlanConfig } from "../hooks/usePlanConfig";
 import { calcPrice, visits } from "../lib/quote";
+import { REVIEWS } from "../lib/reviews";
 import { AREAS, EDH_NOTES, FAQ_ITEMS, OTHER_AREAS, SERVICES } from "../lib/site";
 
 const ServiceAreaMap = lazy(() =>
@@ -164,6 +165,22 @@ export default function Home() {
           <p className="after">
             Cleanups, mulch, sod and repairs are priced by the job.{" "}
             <a href="#request">Send a request</a> and we'll quote it.
+          </p>
+        </section>
+
+        <section className="sec" id="reviews">
+          <h2>What customers say</h2>
+          <ul className="quotes">
+            {REVIEWS.slice(0, 3).map((review) => (
+              <li key={review.name}>
+                <blockquote>&ldquo;{review.text}&rdquo;</blockquote>
+                <strong>{review.name}</strong>
+                <span>{review.location}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="after">
+            <a href="/testimonials">Read all the reviews</a>
           </p>
         </section>
 

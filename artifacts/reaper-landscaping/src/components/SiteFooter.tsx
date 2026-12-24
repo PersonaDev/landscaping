@@ -42,6 +42,7 @@ export function SiteFooter({ quoteHref = "/#request" }: { quoteHref?: string }) 
           </nav>
           <nav aria-label="More">
             <h2>More</h2>
+            <a href="/testimonials">Reviews</a>
             <a href="/blog">Articles</a>
             <a href="/privacy">Privacy</a>
           </nav>

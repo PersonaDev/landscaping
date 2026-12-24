@@ -99,7 +99,7 @@ export function SEO({
         "Recurring lawn mowing",
         "Edging and trimming",
         "Yard cleanup",
-        "Weed control",
+        "Lawn fertilizing",
         "Garden bed care",
         "Shrub trimming",
         "Sprinkler and drip repair",

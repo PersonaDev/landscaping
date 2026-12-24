@@ -14,7 +14,7 @@ Business type: Service-area landscaping and lawn care company
 - Shrub and hedge trimming: https://www.edhlandscaping.com/services/shrub-trimming
 - Mulch and bark installation: https://www.edhlandscaping.com/services/mulch-installation
 - Sprinkler and drip repair: https://www.edhlandscaping.com/services/sprinkler-repair
-- Weed control and fertilizing: https://www.edhlandscaping.com/services/weed-control-fertilizing
+- Lawn fertilizing: https://www.edhlandscaping.com/services/lawn-fertilizing
 - Sod and overseeding: https://www.edhlandscaping.com/services/sod-overseeding
 - Commercial and HOA grounds maintenance: https://www.edhlandscaping.com/commercial-hoa
 

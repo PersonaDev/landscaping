@@ -38,11 +38,12 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
   { name: "Front/Back Yard Mowing", minScope: 0 },
   { name: "Edging & trimming", minScope: 0 },
   { name: "Driveway blowout", minScope: 0 },
-  { name: "Weed control", minScope: 0 },
+  { name: "Hand weeding", minScope: 0 },
   { name: "Garden bed care", minScope: 1 },
   { name: "Fertilizer", minScope: 1 },
   { name: "Aeration", minScope: 1 },
-  { name: "Weed Killer", minScope: 1 },
+  { name: "Shrub trimming", minScope: 2 },
+  { name: "Monthly sprinkler check", minScope: 2 },
 ];
 
 export function calcPrice(

@@ -7,6 +7,7 @@ const NAV = [
   ["/services", "Services"],
   ["/#prices", "Prices"],
   ["/#work", "Our work"],
+  ["/testimonials", "Reviews"],
   ["/#areas", "Areas"],
   ["/commercial-hoa", "Commercial & HOA"],
   ["/blog", "Articles"],

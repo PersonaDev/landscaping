@@ -58,12 +58,13 @@
 .sh-brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
 .sh-brand img { width: 59px; height: 30px; object-fit: contain; }
 .sh-nav { display: flex; gap: 22px; margin-left: auto; font-size: 15.5px; font-weight: 400; }
-.sh-nav a { padding: 10px 0; }
+.sh-nav a { padding: 10px 0; white-space: nowrap; }
 .sh-nav a:hover { color: #006837; text-decoration: underline; text-underline-offset: 5px; }
 .sh-phone { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 15.5px; white-space: nowrap; }
 .sh-cta { min-height: 42px; padding: 9px 17px; font-size: 15.5px; white-space: nowrap; }
 .sh-menu { display: none; width: 46px; height: 46px; align-items: center; justify-content: center; margin-right: -10px; }
 .sh-sheet { display: none; }
+@media (max-width: 1300px) { .sh-phone { display: none; } }
 @media (max-width: 1080px) {
   .sh-nav, .sh-phone { display: none; }
   .sh-cta { margin-left: auto; }
