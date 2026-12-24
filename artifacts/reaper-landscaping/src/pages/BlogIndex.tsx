@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
+import { Hero } from "../components/Hero";
 import { SEO } from "../components/SEO";
 import { formatDate, pagePosts, type PostCard } from "../lib/posts";
 
@@ -30,9 +31,10 @@ export default function BlogIndex() {
       />
       <SiteHeader />
       <main id="main">
-        <section className="sec sec-first">
-          <h1>Articles</h1>
-          <p className="lead">Lawn care and yard advice for homes and shared spaces around here.</p>
+        <Hero title="Articles">
+          <p>Lawn care and yard advice for homes and shared spaces around here.</p>
+        </Hero>
+        <section className="sec">
           {posts && posts.length > 0 && (
             <ul className="posts">
               {posts.map((post) => (

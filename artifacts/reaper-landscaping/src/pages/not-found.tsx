@@ -1,3 +1,4 @@
+import { Hero } from "../components/Hero";
 import { SEO } from "../components/SEO";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
@@ -13,13 +14,12 @@ export default function NotFound() {
       />
       <SiteHeader />
       <main id="main">
-        <section className="sec sec-first">
-          <h1>We can't find that page</h1>
-          <p className="lead">It may have moved. These should help:</p>
-          <p className="after">
-            <a href="/">Home</a> · <a href="/services">Services</a> · <a href="/blog">Articles</a>
+        <Hero title="We can't find that page">
+          <p>
+            It may have moved. Try <a href="/">the home page</a>,{" "}
+            <a href="/services">our services</a> or <a href="/blog">the articles</a>.
           </p>
-        </section>
+        </Hero>
       </main>
       <SiteFooter />
     </div>

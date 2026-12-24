@@ -50,7 +50,7 @@ export function RequestForm({
 }: Props) {
   const id = useId();
   const { config } = usePlanConfig();
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [errors, setErrors] = useState<Errors>({});
   const [website, setWebsite] = useState("");
@@ -115,17 +115,19 @@ export function RequestForm({
 
   function next() {
     const found: Errors = {};
-    if (fields.services.length === 0) found.services = "Pick at least one job.";
-    if (fields.address.trim().length < 5) found.address = "Enter the address of the yard.";
+    if (step === 1 && fields.services.length === 0) found.services = "Pick at least one job.";
+    if (step === 2 && fields.address.trim().length < 5) {
+      found.address = "Enter the address of the yard.";
+    }
     if (showErrors(found)) return;
     moved.current = true;
-    setStep(2);
-    track("Request step 2");
+    setStep(step === 1 ? 2 : 3);
+    track(`Request step ${step + 1}`);
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (step === 1) return next();
+    if (step !== 3) return next();
     const found: Errors = {};
     if (fields.name.trim().length < 2) found.name = "Enter your name.";
     if (digits(fields.phone).length !== 10) found.phone = "Enter a 10-digit phone number.";
@@ -179,22 +181,35 @@ export function RequestForm({
     ) : null;
   const describe = (key: keyof Errors) => (errors[key] ? `${id}-${key}-error` : undefined);
   const wantsLawn = fields.services.includes(LAWN);
+  const back = (
+    <button
+      type="button"
+      className="btn btn-quiet"
+      onClick={() => {
+        moved.current = true;
+        setStatus("idle");
+        setStep(step === 3 ? 2 : 1);
+      }}
+    >
+      <ArrowLeft size={18} aria-hidden="true" /> Back
+    </button>
+  );
 
   return (
     <div className="rq" ref={panel}>
       <form onSubmit={submit} noValidate aria-label={heading}>
         <div className="rq-top">
           <h2 tabIndex={-1} data-focus={step === 1 ? "" : undefined}>
-            {step === 1 ? heading : "How do we reach you?"}
+            {[heading, "Where's the yard?", "How do we reach you?"][step - 1]}
           </h2>
-          <span>Step {step} of 2</span>
+          <span>{step} of 3</span>
         </div>
 
-        {step === 1 ? (
+        {step === 1 && (
           <>
             <fieldset aria-describedby={describe("services")}>
               <legend>What do you need?</legend>
-              <div className="rq-chips">
+              <div className="rq-chips rq-jobs">
                 {SERVICE_OPTIONS.map((name, index) => (
                   <label key={name} className="rq-chip">
                     <input
@@ -237,11 +252,20 @@ export function RequestForm({
               </fieldset>
             )}
 
+            <button type="submit" className="btn btn-go">
+              Next <ArrowRight size={19} aria-hidden="true" />
+            </button>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
             <div className="rq-field">
-              <label htmlFor={`${id}-address`}>Where is the yard?</label>
+              <label htmlFor={`${id}-address`}>Address</label>
               <input
                 id={`${id}-address`}
                 data-field="address"
+                data-focus=""
                 value={fields.address}
                 onChange={(event) => set("address", event.target.value)}
                 autoComplete="street-address"
@@ -267,11 +291,16 @@ export function RequestForm({
               />
             </div>
 
-            <button type="submit" className="btn btn-go">
-              Next <ArrowRight size={19} aria-hidden="true" />
-            </button>
+            <div className="rq-actions">
+              {back}
+              <button type="submit" className="btn btn-go">
+                Next <ArrowRight size={19} aria-hidden="true" />
+              </button>
+            </div>
           </>
-        ) : (
+        )}
+
+        {step === 3 && (
           <>
             <div className="rq-field">
               <label htmlFor={`${id}-name`}>Name</label>
@@ -361,17 +390,7 @@ export function RequestForm({
             )}
 
             <div className="rq-actions">
-              <button
-                type="button"
-                className="btn btn-quiet"
-                onClick={() => {
-                  moved.current = true;
-                  setStatus("idle");
-                  setStep(1);
-                }}
-              >
-                <ArrowLeft size={18} aria-hidden="true" /> Back
-              </button>
+              {back}
               <button type="submit" className="btn btn-go" disabled={status === "sending"}>
                 {status === "sending" ? "Sending…" : status === "failed" ? "Try again" : "Send request"}
               </button>
@@ -385,7 +404,7 @@ export function RequestForm({
       </form>
       {step === 1 && (
         <p className="rq-note">
-          Rather talk? <a href={PHONE_HREF}>Call {PHONE_DISPLAY}</a>
+          Prefer to talk? <a href={PHONE_HREF}>Call or text {PHONE_DISPLAY}</a>
         </p>
       )}
     </div>

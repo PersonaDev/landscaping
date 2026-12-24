@@ -1,3 +1,4 @@
+import { Hero } from "../components/Hero";
 import { SEO } from "../components/SEO";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
@@ -13,8 +14,8 @@ export default function Privacy() {
       />
       <SiteHeader />
       <main id="main">
-        <section className="sec sec-first prose">
-          <h1>Privacy</h1>
+        <Hero title="Privacy" />
+        <section className="sec prose">
           <p>Last updated December 24, 2026</p>
           <h2>What we collect</h2>
           <p>
@@ -32,8 +33,7 @@ export default function Privacy() {
           <h2>Visitor counts</h2>
           <p>
             We count visits and form use so we can improve the site. We don't put your name, phone
-            number or address in those counts. The service area map loads its images from
-            OpenStreetMap.
+            number or address in those counts.
           </p>
           <h2>Do Not Track</h2>
           <p>We don't follow you across other websites, so the site works the same either way.</p>

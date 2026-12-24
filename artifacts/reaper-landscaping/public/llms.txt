@@ -9,14 +9,14 @@ Business type: Service-area landscaping and lawn care company
 
 ## Services
 
-- Regular lawn care: https://www.edhlandscaping.com/services/lawn-care
-- Yard cleanup and haul-off: https://www.edhlandscaping.com/services/yard-cleanup
-- Shrub and hedge trimming: https://www.edhlandscaping.com/services/shrub-trimming
-- Mulch and bark installation: https://www.edhlandscaping.com/services/mulch-installation
-- Sprinkler and drip repair: https://www.edhlandscaping.com/services/sprinkler-repair
-- Lawn fertilizing: https://www.edhlandscaping.com/services/lawn-fertilizing
-- Sod and overseeding: https://www.edhlandscaping.com/services/sod-overseeding
-- Commercial and HOA grounds maintenance: https://www.edhlandscaping.com/commercial-hoa
+- [Regular lawn care](https://www.edhlandscaping.com/services/lawn-care)
+- [Yard cleanup and haul-off](https://www.edhlandscaping.com/services/yard-cleanup)
+- [Shrub and hedge trimming](https://www.edhlandscaping.com/services/shrub-trimming)
+- [Mulch and bark installation](https://www.edhlandscaping.com/services/mulch-installation)
+- [Sprinkler and drip repair](https://www.edhlandscaping.com/services/sprinkler-repair)
+- [Lawn fertilizing](https://www.edhlandscaping.com/services/lawn-fertilizing)
+- [Sod and overseeding](https://www.edhlandscaping.com/services/sod-overseeding)
+- [Commercial and HOA grounds maintenance](https://www.edhlandscaping.com/commercial-hoa)
 
 Home lawn care plans start at $45 per month. Other jobs are quoted for each property. Commercial and HOA properties get their own quotes.
 
@@ -24,10 +24,10 @@ Home lawn care plans start at $45 per month. Other jobs are quoted for each prop
 
 EDH Landscaping serves El Dorado Hills, Folsom, Granite Bay, Roseville, Rocklin, Sacramento, Cameron Park, and Shingle Springs. Customers should confirm address-level availability by text.
 
-- Folsom: https://www.edhlandscaping.com/areas/folsom
-- Cameron Park: https://www.edhlandscaping.com/areas/cameron-park
-- Shingle Springs: https://www.edhlandscaping.com/areas/shingle-springs
-- Granite Bay: https://www.edhlandscaping.com/areas/granite-bay
+- [Folsom](https://www.edhlandscaping.com/areas/folsom)
+- [Cameron Park](https://www.edhlandscaping.com/areas/cameron-park)
+- [Shingle Springs](https://www.edhlandscaping.com/areas/shingle-springs)
+- [Granite Bay](https://www.edhlandscaping.com/areas/granite-bay)
 
 ## How to get a price
 
@@ -35,6 +35,6 @@ Fill in the request form at https://www.edhlandscaping.com/ or call or text +1-9
 
 ## Other pages
 
-- Services: https://www.edhlandscaping.com/services
-- Articles: https://www.edhlandscaping.com/blog
-- Privacy: https://www.edhlandscaping.com/privacy
+- [Services](https://www.edhlandscaping.com/services)
+- [Articles](https://www.edhlandscaping.com/blog)
+- [Privacy](https://www.edhlandscaping.com/privacy)

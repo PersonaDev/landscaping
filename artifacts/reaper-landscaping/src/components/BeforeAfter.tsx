@@ -25,7 +25,7 @@ export function BeforeAfter({
   const shared = {
     width: 1400,
     height: 1050,
-    sizes: "(max-width: 900px) 100vw, 640px",
+    sizes: "(max-width: 900px) 100vw, 680px",
     loading: eager ? ("eager" as const) : ("lazy" as const),
     decoding: "async" as const,
     draggable: false,

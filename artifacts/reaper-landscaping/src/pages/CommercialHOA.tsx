@@ -3,6 +3,10 @@ import { SEO } from "../components/SEO";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
+import { Hero } from "../components/Hero";
+import { Ask, Section } from "../components/Section";
+import { Story } from "../components/Story";
+import { Towns } from "../components/Towns";
 import { Faq } from "../components/Faq";
 import type { QA } from "../lib/site";
 
@@ -22,6 +26,21 @@ const FAQ: QA[] = [
   {
     q: "Can I ask for a one-time cleanup?",
     a: "Yes. Send the details and we'll confirm the work and a date before anything is booked.",
+  },
+];
+
+const STORY = [
+  {
+    heading: "Business properties",
+    body: "Lawns, entries and parking lot borders kept tidy. We agree the visit times with you so the work doesn't get in the way of customers.",
+  },
+  {
+    heading: "HOA common areas",
+    body: "Shared lawns, beds and paths looked after to the standard your association sets. Send its maintenance requirements with your request.",
+  },
+  {
+    heading: "Taking over from someone else",
+    body: "Tell us what's covered now and what's being missed. We'll quote the same work, so you can compare like with like.",
   },
 ];
 
@@ -47,67 +66,54 @@ export default function CommercialHOA() {
       />
       <SiteHeader quoteHref="#request" />
       <main id="main">
-        <section className="hero hero-inner">
-          <div className="hero-in">
-            <div className="hero-copy">
-              <h1>Commercial and HOA landscaping in El Dorado Hills</h1>
-              <p>
-                Send us the address. We'll walk the property with you, agree what needs doing and
-                how often, then send a quote.
-              </p>
-              <ul>
-                {[
-                  "Mowing, edging and clear walkways",
-                  "Beds weeded and shrubs trimmed",
-                  "Seasonal cleanups with haul-off",
-                  "Sprinkler and drip checks and repairs",
-                ].map((item) => (
-                  <li key={item}>
-                    <Check size={19} aria-hidden="true" /> {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="hero-form" id="request">
-              <RequestForm
-                service="Commercial or HOA property"
-                heading="Request a walkthrough"
-                addressHint="Property address and town"
-              />
-            </div>
-          </div>
-        </section>
+        <Hero
+          title="Commercial and HOA landscaping in El Dorado Hills"
+         
+          form={
+            <RequestForm
+              service="Commercial or HOA property"
+              heading="Request a walkthrough"
+              addressHint="Property address and town"
+            />
+          }
+        >
+          <p>
+            We'll walk the property with you, agree what needs doing and how often, then send a
+            quote.
+          </p>
+          <ul>
+            {[
+              "Mowing, edging and clear walkways",
+              "Beds weeded and shrubs trimmed",
+              "Seasonal cleanups with haul-off",
+              "Sprinkler and drip checks and repairs",
+            ].map((item) => (
+              <li key={item}>
+                <Check size={19} aria-hidden="true" /> {item}
+              </li>
+            ))}
+          </ul>
+        </Hero>
 
-        <section className="sec story">
-          <div>
-            <div>
-              <h2>Business properties</h2>
-              <p>
-                Lawns, entries and parking lot borders kept tidy. We agree the visit times with you
-                so the work doesn't get in the way of customers.
-              </p>
-            </div>
-            <div>
-              <h2>HOA common areas</h2>
-              <p>
-                Shared lawns, beds and paths looked after to the standard your association sets.
-                Send its maintenance requirements with your request.
-              </p>
-            </div>
-            <div>
-              <h2>Taking over from someone else</h2>
-              <p>
-                Tell us what's covered now and what's being missed. We'll quote the same work, so
-                you can compare like with like.
-              </p>
-            </div>
-          </div>
-        </section>
+        <Section tone="cream">
+          <Story sections={STORY} />
+        </Section>
 
-        <section className="sec sec-faq">
-          <h2>Questions</h2>
-          <Faq items={FAQ} />
-        </section>
+        <Section tone="white">
+          <div className="ask">
+            <h2>Questions</h2>
+            <Faq items={FAQ} />
+          </div>
+        </Section>
+
+        <Section tone="cream">
+          <h2>Where we work</h2>
+          <Towns />
+        </Section>
+        <Section tone="green">
+          <h2>Tell us about the property</h2>
+          <Ask label="Request a walkthrough" />
+        </Section>
       </main>
       <SiteFooter quoteHref="#request" />
     </div>

@@ -1,8 +1,9 @@
-import { ArrowRight } from "lucide-react";
 import { SEO } from "../components/SEO";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
-import { SERVICES } from "../lib/site";
+import { Hero } from "../components/Hero";
+import { Ask, Section } from "../components/Section";
+import { ServiceRows } from "../components/ServiceRows";
 
 export default function ServicesPage() {
   return (
@@ -15,34 +16,23 @@ export default function ServicesPage() {
       />
       <SiteHeader />
       <main id="main">
-        <section className="sec sec-first">
-          <h1>Our services</h1>
-          <p className="lead">
+        <Hero title="Our services">
+          <p>
             Pick a job to see what's included, then send a request. You can ask for several at once.
           </p>
-          <ul className="rows">
-            {SERVICES.map((service) => (
-              <li key={service.slug}>
-                <a href={`/services/${service.slug}`}>
-                  <strong>{service.name}</strong>
-                  <span>{service.line}</span>
-                  <ArrowRight size={22} aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href="/commercial-hoa">
-                <strong>Commercial and HOA</strong>
-                <span>Grounds care for business properties and shared spaces.</span>
-                <ArrowRight size={22} aria-hidden="true" />
-              </a>
-            </li>
-          </ul>
+        </Hero>
+        <Section tone="cream">
+          <h2 className="vh">All services</h2>
+          <ServiceRows />
           <p className="after">
             Not on the list? <a href="/#request">Tell us what you need</a> and we'll say if we can
             do it.
           </p>
-        </section>
+        </Section>
+        <Section tone="green">
+          <h2>Get a price for your yard</h2>
+          <Ask href="/#request" />
+        </Section>
       </main>
       <SiteFooter />
     </div>

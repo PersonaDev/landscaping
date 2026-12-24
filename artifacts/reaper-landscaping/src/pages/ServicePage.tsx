@@ -1,11 +1,16 @@
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { SEO } from "../components/SEO";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
+import { Hero } from "../components/Hero";
+import { Ask, Section } from "../components/Section";
+import { Story } from "../components/Story";
+import { Rows } from "../components/ServiceRows";
+import { Towns } from "../components/Towns";
 import { WorkPhoto } from "../components/WorkPhoto";
 import { Faq } from "../components/Faq";
-import { AREAS, getService } from "../lib/site";
+import { getService } from "../lib/site";
 import NotFound from "./not-found";
 
 export default function ServicePage({ params }: { params: { slug: string } }) {
@@ -30,80 +35,54 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       />
       <SiteHeader quoteHref="#request" />
       <main id="main">
-        <section className={`hero hero-inner${service.image ? " hero-pic" : ""}`}>
-          <div className="hero-in">
-            <div className="hero-copy">
-              <nav className="crumbs" aria-label="Breadcrumb">
-                <a href="/">Home</a> / <a href="/services">Services</a>
-              </nav>
-              <h1>{service.h1}</h1>
-              <p>{service.intro}</p>
-              <ul>
-                {service.includes.map((item) => (
-                  <li key={item}>
-                    <Check size={19} aria-hidden="true" /> {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="hero-form" id="request">
-              <RequestForm service={service.name} />
-            </div>
-            {service.image && (
-              <div className="hero-photo">
-                <WorkPhoto yard={service.image} eager />
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="sec story">
-          <div>
-            {service.sections.map((section) => (
-              <div key={section.heading}>
-                <h2>{section.heading}</h2>
-                <p>{section.body}</p>
-              </div>
+        <Hero
+          title={service.h1}
+         
+          form={<RequestForm service={service.name} />}
+          review
+          proof={service.image && <WorkPhoto yard={service.image} />}
+          crumbs={
+            <nav className="crumbs" aria-label="Breadcrumb">
+              <a href="/">Home</a> / <a href="/services">Services</a>
+            </nav>
+          }
+        >
+          <p>{service.intro}</p>
+          <ul>
+            {service.includes.map((item) => (
+              <li key={item}>
+                <Check size={19} aria-hidden="true" /> {item}
+              </li>
             ))}
-          </div>
-        </section>
+          </ul>
+        </Hero>
 
-        <section className="sec sec-faq">
-          <h2>Questions</h2>
-          <Faq items={service.faq} />
-        </section>
+        <Section tone="cream">
+          <Story sections={service.sections} />
+        </Section>
 
-        <section className="band">
-          <div className="sec links">
-            <div>
-              <h2>Often done together</h2>
-              <ul>
-                {service.related.map((slug) => {
-                  const other = getService(slug)!;
-                  return (
-                    <li key={slug}>
-                      <a href={`/services/${slug}`}>
-                        {other.name} <ArrowRight size={18} aria-hidden="true" />
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-            <div>
-              <h2>Nearby towns</h2>
-              <ul>
-                {AREAS.map((area) => (
-                  <li key={area.slug}>
-                    <a href={`/areas/${area.slug}`}>
-                      {area.name} <ArrowRight size={18} aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <Section tone="white">
+          <div className="ask">
+            <h2>Questions</h2>
+            <Faq items={service.faq} />
           </div>
-        </section>
+        </Section>
+
+        <Section tone="cream">
+          <h2>Often done together</h2>
+          <Rows
+            items={service.related.map((slug) => {
+              const other = getService(slug)!;
+              return { href: `/services/${slug}`, name: other.name, line: other.line };
+            })}
+          />
+          <h2 className="h-small">Where we work</h2>
+          <Towns />
+        </Section>
+        <Section tone="green">
+          <h2>Get a price for your yard</h2>
+          <Ask />
+        </Section>
       </main>
       <SiteFooter quoteHref="#request" />
     </div>

@@ -8,7 +8,7 @@ const YARDS = {
 
 export type Yard = keyof typeof YARDS;
 
-export function WorkPhoto({ yard, eager = false }: { yard: Yard; eager?: boolean }) {
+export function WorkPhoto({ yard }: { yard: Yard }) {
   return (
     <BeforeAfter
       beforeSrc={`/images/work-${yard}-before-1400.webp`}
@@ -17,7 +17,6 @@ export function WorkPhoto({ yard, eager = false }: { yard: Yard; eager?: boolean
       afterSrcSet={`/images/work-${yard}-after-720.webp 720w, /images/work-${yard}-after-1400.webp 1400w`}
       beforeAlt={`Before: ${YARDS[yard]}, overgrown`}
       afterAlt={`After: ${YARDS[yard]}, cut back and tidy`}
-      eager={eager}
     />
   );
 }

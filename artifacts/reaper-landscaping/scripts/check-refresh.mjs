@@ -52,7 +52,7 @@ for (const path of links) {
 }
 
 const home = await read("dist/public/index.html");
-assert.ok(home.includes("Map of the EDH Landscaping service area"), "Service area map");
+assert.ok(home.includes('class="towns"'), "Towns on the home page");
 assert.ok(!/weed (killer|control)/i.test(home), "no weed spraying claim");
 for (const plan of ["Basic", "Full service", "Total care"]) assert.ok(home.includes(plan), plan);
 
