@@ -10,7 +10,6 @@ const NAV = [
   ["/testimonials", "Reviews"],
   ["/#areas", "Areas"],
   ["/commercial-hoa", "Commercial & HOA"],
-  ["/blog", "Articles"],
 ] as const;
 
 export function SiteHeader({ quoteHref = "/#request" }: { quoteHref?: string }) {
@@ -37,9 +36,6 @@ export function SiteHeader({ quoteHref = "/#request" }: { quoteHref?: string }) 
         </a>
         <a className="btn btn-go sh-cta" href={quoteHref}>
           Request a quote
-        </a>
-        <a className="sh-call" href={PHONE_HREF} aria-label={`Call ${PHONE_DISPLAY}`}>
-          <Phone size={21} aria-hidden="true" />
         </a>
         <button
           type="button"

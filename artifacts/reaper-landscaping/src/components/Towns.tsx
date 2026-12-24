@@ -2,6 +2,7 @@ import { AREAS } from "../lib/site";
 
 const OTHERS = ["Roseville", "Rocklin", "Sacramento"];
 
+/** Towns with their own page are links. */
 export function Towns({ current = "El Dorado Hills" }: { current?: string }) {
   const linked = [
     { name: "El Dorado Hills", href: "/" },

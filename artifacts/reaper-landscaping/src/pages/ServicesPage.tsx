@@ -21,7 +21,7 @@ export default function ServicesPage() {
             Pick a job to see what's included, then send a request. You can ask for several at once.
           </p>
         </Hero>
-        <Section tone="cream">
+        <Section>
           <h2 className="vh">All services</h2>
           <ServiceRows />
           <p className="after">
@@ -29,10 +29,7 @@ export default function ServicesPage() {
             do it.
           </p>
         </Section>
-        <Section tone="green">
-          <h2>Get a price for your yard</h2>
-          <Ask href="/#request" />
-        </Section>
+        <Ask href="/#request" />
       </main>
       <SiteFooter />
     </div>

@@ -1,10 +1,10 @@
-import { Check } from "lucide-react";
 import { SEO } from "../components/SEO";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
 import { Hero } from "../components/Hero";
 import { Ask, Section } from "../components/Section";
+import { Included } from "../components/Included";
 import { Story } from "../components/Story";
 import { Towns } from "../components/Towns";
 import { Faq } from "../components/Faq";
@@ -44,6 +44,13 @@ const STORY = [
   },
 ];
 
+const INCLUDED = [
+  "Mowing, edging and clear walkways",
+  "Beds weeded and shrubs trimmed",
+  "Seasonal cleanups with haul-off",
+  "Sprinkler and drip checks and repairs",
+];
+
 export default function CommercialHOA() {
   return (
     <div className="site">
@@ -68,7 +75,6 @@ export default function CommercialHOA() {
       <main id="main">
         <Hero
           title="Commercial and HOA landscaping in El Dorado Hills"
-         
           form={
             <RequestForm
               service="Commercial or HOA property"
@@ -81,39 +87,30 @@ export default function CommercialHOA() {
             We'll walk the property with you, agree what needs doing and how often, then send a
             quote.
           </p>
-          <ul>
-            {[
-              "Mowing, edging and clear walkways",
-              "Beds weeded and shrubs trimmed",
-              "Seasonal cleanups with haul-off",
-              "Sprinkler and drip checks and repairs",
-            ].map((item) => (
-              <li key={item}>
-                <Check size={19} aria-hidden="true" /> {item}
-              </li>
-            ))}
-          </ul>
         </Hero>
 
-        <Section tone="cream">
+        <Section>
+          <h2>What we look after</h2>
+          <Included items={INCLUDED} />
           <Story sections={STORY} />
         </Section>
 
-        <Section tone="white">
-          <div className="ask">
+        <Section tone="pale">
+          <div className="asked">
             <h2>Questions</h2>
             <Faq items={FAQ} />
           </div>
         </Section>
 
-        <Section tone="cream">
+        <Section>
           <h2>Where we work</h2>
           <Towns />
         </Section>
-        <Section tone="green">
-          <h2>Tell us about the property</h2>
-          <Ask label="Request a walkthrough" />
-        </Section>
+        <Ask
+          title="Tell us about the property"
+          text="Send the address and what needs doing. We'll text or call to set up a walkthrough."
+          label="Request a walkthrough"
+        />
       </main>
       <SiteFooter quoteHref="#request" />
     </div>

@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import { SEO } from "../components/SEO";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
@@ -17,6 +17,22 @@ import { EDH_NOTES, FAQ_ITEMS } from "../lib/site";
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 
+/** Reviews about what people ask first: how soon, how reliable, how easy. */
+const HOME_REVIEWS = ["Mike & Sue F.", "Richard K.", "Tom S."].map(
+  (name) => REVIEWS.find((review) => review.name === name)!,
+);
+
+function Said({ review }: { review: (typeof REVIEWS)[number] }) {
+  return (
+    <figure>
+      <blockquote>&ldquo;{review.text}&rdquo;</blockquote>
+      <figcaption>
+        <strong>{review.name}</strong>, {review.location}
+      </figcaption>
+    </figure>
+  );
+}
+
 function Prices() {
   const { config } = usePlanConfig();
   const choose = (frequency: string) => {
@@ -28,21 +44,12 @@ function Prices() {
       {config.scopes.map((scope, level) => (
         <li key={scope.label}>
           <h3>{scope.label}</h3>
-          <ul>
-            {level > 0 && <li>Everything in {config.scopes[level - 1].label}</li>}
-            {config.services
-              .filter((service) => service.minScope === level)
-              .map((service) => (
-                <li key={service.name}>
-                  <Check size={18} aria-hidden="true" /> {capital(service.name)}
-                </li>
-              ))}
-          </ul>
           <div className="plan-prices">
             {config.frequencies.map((frequency, index) => (
               <button type="button" key={frequency.label} onClick={() => choose(frequency.label)}>
+                <strong>${calcPrice(index, level, config.frequencies, config.scopes)}</strong>
                 <span>
-                  <strong>${calcPrice(index, level, config.frequencies, config.scopes)}</strong> a month
+                  a month
                   <br />
                   {frequency.label}
                   {visits(frequency)}
@@ -53,6 +60,27 @@ function Prices() {
               </button>
             ))}
           </div>
+          <ul>
+            {level > 0 && (
+              <li className="plan-plus">Everything in {config.scopes[level - 1].label}, plus</li>
+            )}
+            {config.services.map((service) =>
+              service.minScope <= level ? (
+                <li
+                  key={service.name}
+                  className={service.minScope < level ? "plan-had" : undefined}
+                >
+                  <Check size={18} aria-hidden="true" /> {capital(service.name)}
+                </li>
+              ) : (
+                <li key={service.name} className="plan-no">
+                  <Minus size={18} aria-hidden="true" />
+                  <span className="vh">Not included: </span>
+                  {capital(service.name)}
+                </li>
+              ),
+            )}
+          </ul>
         </li>
       ))}
     </ul>
@@ -60,7 +88,7 @@ function Prices() {
 }
 
 export default function Home() {
-  const [lead, ...others] = REVIEWS.slice(0, 3);
+  const [lead, ...others] = HOME_REVIEWS;
   return (
     <div className="site">
       <SEO
@@ -70,50 +98,46 @@ export default function Home() {
       />
       <SiteHeader quoteHref="#request" />
       <main id="main">
-        <Hero
-          title="Landscaping in El Dorado Hills"
-          form={<RequestForm />}
-          review
-          proof={
-            <figure>
-              <WorkPhoto yard="front" />
-              <figcaption>One of our yards. Slide to compare before and after.</figcaption>
-            </figure>
-          }
-        >
+        <Hero title="Landscaping in El Dorado Hills" form={<RequestForm />} yard="walk">
           <p>
-            Lawn care, cleanups, trimming and repairs. Tell us what your yard needs and we'll text
-            or call with a price before any work starts.
+            Lawn care, cleanups, trimming and repairs. Plans start at $45 a month with no contract,
+            and your first month is 10% off.
           </p>
-          <ul>
-            <li>
-              <Check size={20} aria-hidden="true" /> Plans from $45 a month
-            </li>
-            <li>
-              <Check size={20} aria-hidden="true" /> 10% off your first month
-            </li>
-            <li>
-              <Check size={20} aria-hidden="true" /> No contract
-            </li>
-          </ul>
         </Hero>
 
-        <Section tone="green" id="work">
-          <h2>More of our work</h2>
-          <div className="work">
-            <figure>
-              <WorkPhoto yard="side" />
-              <figcaption>Side path cleared.</figcaption>
-            </figure>
-            <figure>
-              <WorkPhoto yard="walk" />
-              <figcaption>Roses and shrubs trimmed, beds weeded.</figcaption>
-            </figure>
+        <Section id="reviews">
+          <h2 className="vh">What customers say</h2>
+          <div className="said">
+            <Said review={lead} />
+            <div>
+              {others.map((review) => (
+                <Said key={review.name} review={review} />
+              ))}
+              <p className="after">
+                <a href="/testimonials">Read all the reviews</a>
+              </p>
+            </div>
           </div>
-          <Ask />
         </Section>
 
-        <Section tone="cream" id="prices">
+        <section className="split green" id="services">
+          <img
+            src="/images/bed-1400.webp"
+            srcSet="/images/bed-720.webp 720w, /images/bed-1400.webp 1400w"
+            sizes="(max-width: 900px) 100vw, 1110px"
+            width="1400"
+            height="1170"
+            alt="A planting bed after trimming and weeding, with roses and a flowering shrub"
+            loading="lazy"
+            decoding="async"
+          />
+          <div>
+            <h2>What we do</h2>
+            <ServiceRows />
+          </div>
+        </section>
+
+        <Section id="prices">
           <div className="head">
             <h2>Lawn care prices</h2>
             <p>
@@ -128,61 +152,34 @@ export default function Home() {
           </p>
         </Section>
 
-        <Section tone="gold" id="reviews">
-          <h2>What customers say</h2>
-          <div className="said">
-            <figure className="said-lead">
-              <blockquote>&ldquo;{lead.text}&rdquo;</blockquote>
-              <figcaption>
-                <strong>{lead.name}</strong> {lead.location}
-              </figcaption>
+        <Section tone="pale" id="work">
+          <h2>More of our work</h2>
+          <div className="work">
+            <figure>
+              <WorkPhoto yard="front" sizes="(max-width: 700px) 100vw, 700px" />
+              <figcaption>Front lawn cut and edged, beds cleared.</figcaption>
             </figure>
-            <div>
-              {others.map((review) => (
-                <figure key={review.name}>
-                  <blockquote>&ldquo;{review.text}&rdquo;</blockquote>
-                  <figcaption>
-                    <strong>{review.name}</strong> {review.location}
-                  </figcaption>
-                </figure>
-              ))}
-              <p className="after">
-                <a href="/testimonials">Read all the reviews</a>
-              </p>
-            </div>
+            <figure>
+              <WorkPhoto yard="side" sizes="(max-width: 700px) 100vw, 440px" />
+              <figcaption>Side path cleared.</figcaption>
+            </figure>
           </div>
         </Section>
 
-        <Section tone="cream" id="services">
-          <h2>What we do</h2>
-          <ServiceRows />
-        </Section>
-
-        <Section tone="white" id="areas">
-          <div className="head">
-            <h2>Where we work</h2>
-            <p>Based in El Dorado Hills. If you're close by, ask.</p>
-          </div>
+        <Section id="areas">
+          <h2>Where we work</h2>
           <Towns />
-          <h2 className="h-small">Good to know in El Dorado Hills</h2>
           <LocalNotes notes={EDH_NOTES} />
         </Section>
 
-        <Section tone="green" id="contact">
-          <div className="ask">
-            <div>
-              <h2>Get a price for your yard</h2>
-              <p className="lead">
-                Tell us what you need and where the yard is. We'll text or call you back.
-              </p>
-              <Ask />
-            </div>
-            <div>
-              <h2 className="vh">Questions</h2>
-              <Faq items={FAQ_ITEMS} />
-            </div>
+        <Section tone="pale">
+          <div className="asked">
+            <h2>Questions</h2>
+            <Faq items={FAQ_ITEMS} />
           </div>
         </Section>
+
+        <Ask />
       </main>
       <SiteFooter quoteHref="#request" />
     </div>

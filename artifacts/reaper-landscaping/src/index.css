@@ -69,15 +69,15 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* Article pages */
-.blog-post-masthead { background: #fbb03b; color: #00391f; }
-.blog-post-masthead-inner { max-width: 1120px; margin: 0 auto; padding: clamp(28px, 4vw, 52px) 32px clamp(40px, 5vw, 64px); }
+.blog-post-masthead { background: #edf3ee; color: #00391f; }
+.blog-post-masthead-inner { max-width: 1264px; margin: 0 auto; padding: clamp(28px, 4vw, 52px) 32px clamp(40px, 5vw, 64px); }
 .blog-back-link { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700; margin-bottom: 26px; padding: 6px 0; }
 .blog-back-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .site .blog-post-masthead h1 { font-size: clamp(32px, 4.6vw, 54px); max-width: 21em; }
 .blog-post-deck { font-size: clamp(18px, 1.8vw, 21px); line-height: 1.5; max-width: 40em; margin-top: 18px; }
 .blog-post-meta { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 18px; font-size: 16px; }
-.blog-post-wrap { max-width: 1120px; margin: 0 auto; padding: 44px 32px 84px; }
-.blog-cover-frame { margin: 0 0 46px; border-radius: 14px; overflow: hidden; background: #d5e0d9; }
+.blog-post-wrap { max-width: 1264px; margin: 0 auto; padding: 44px 32px 84px; }
+.blog-cover-frame { margin: 0 0 46px; border-radius: 4px; overflow: hidden; background: #d5e0d9; }
 .blog-cover-image { display: block; width: 100%; height: clamp(230px, 38vw, 440px); object-fit: cover; }
 .blog-reading-layout { display: grid; grid-template-columns: minmax(0, 690px) minmax(240px, 300px); justify-content: space-between; align-items: start; gap: 60px; }
 .blog-article-body { font-size: 18.5px; line-height: 1.7; }
@@ -92,7 +92,7 @@ input[type="range"]::-moz-range-thumb {
 .blog-article-body a { color: #006837; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .blog-article-body strong { font-weight: 700; }
 .blog-article-body small { display: block; color: #4b5f53; font-size: 15px; line-height: 1.6; margin-top: 2.2rem; padding-top: 18px; border-top: 1px solid #d5e0d9; }
-.blog-quote-card { position: sticky; top: 92px; padding: 26px; border-radius: 14px; background: #eef5f0; }
+.blog-quote-card { position: sticky; top: 92px; padding: 26px; border-radius: 4px; background: #edf3ee; }
 .blog-quote-card-title { font-size: 23px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 8px; }
 .blog-quote-card .btn { width: 100%; margin: 18px 0 10px; }
 .blog-quote-phone { display: block; padding: 8px 0; text-align: center; font-weight: 700; color: #006837; text-decoration: underline; text-underline-offset: 3px; }

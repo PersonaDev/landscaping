@@ -1,45 +1,49 @@
 import type { ReactNode } from "react";
-import { REVIEWS } from "../lib/reviews";
+import { PHONE_DISPLAY, PHONE_HREF } from "../lib/site";
+import { WorkPhoto, type Yard } from "./WorkPhoto";
 
 interface Props {
   title: string;
   crumbs?: ReactNode;
   children?: ReactNode;
   form?: ReactNode;
-  /** A customer's words under the form. */
-  review?: boolean;
-  /** Real work: under the text on wide screens, under the form on phones. */
-  proof?: ReactNode;
+  /** The finished yard that fills the other half of the screen. */
+  yard?: Yard;
+  /** Leave out the before photo. */
+  plain?: boolean;
 }
 
-/** The top of every page: what it is, what it costs, and the form. */
-export function Hero({ title, crumbs, children, form, proof, review = false }: Props) {
-  return (
-    <section className={form ? "hero" : "hero hero-short"}>
-      <div className="wrap hero-in">
-        <div className="hero-copy">
+/** The top of every page: what it is, how to call, the form, and a yard we finished. */
+export function Hero({ title, crumbs, children, form, yard, plain }: Props) {
+  if (!form) {
+    return (
+      <section className="top-short">
+        <div className="wrap">
           {crumbs}
           <h1>{title}</h1>
           {children}
         </div>
-        {form && (
-          <div className="hero-form" id="request">
-            {form}
-            {review && (
-              <figure className="hero-said">
-                <blockquote>
-                  &ldquo;They show up every single time, on schedule, and my yard has never looked
-                  this good.&rdquo;
-                </blockquote>
-                <figcaption>
-                  {REVIEWS[0].name}, {REVIEWS[0].location}
-                </figcaption>
-              </figure>
-            )}
-          </div>
-        )}
-        {proof && <div className="hero-proof">{proof}</div>}
+      </section>
+    );
+  }
+  return (
+    <section className={yard ? "top" : "top top-plain"}>
+      <div className="top-copy">
+        {crumbs}
+        <h1>{title}</h1>
+        {children}
+        <p className="top-call">
+          Call or text <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>
+        </p>
       </div>
+      <div className="top-form" id="request">
+        {form}
+      </div>
+      {yard && (
+        <div className="top-photo">
+          <WorkPhoto yard={yard} plain={plain} first />
+        </div>
+      )}
     </section>
   );
 }

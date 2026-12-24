@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import { SERVICES } from "../lib/site";
 
 const ROWS = [
@@ -18,7 +17,6 @@ export function Rows({ items }: { items: { href: string; name: string; line: str
           <a href={href}>
             <strong>{name}</strong>
             <span>{line}</span>
-            <ArrowRight size={26} aria-hidden="true" />
           </a>
         </li>
       ))}

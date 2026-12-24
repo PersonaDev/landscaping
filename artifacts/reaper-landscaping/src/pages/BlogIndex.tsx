@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { Hero } from "../components/Hero";
+import { Ask } from "../components/Section";
 import { SEO } from "../components/SEO";
 import { formatDate, pagePosts, type PostCard } from "../lib/posts";
 
@@ -69,6 +70,7 @@ export default function BlogIndex() {
           )}
           {posts?.length === 0 && <p className="after">No articles yet.</p>}
         </section>
+        <Ask href="/#request" />
       </main>
       <SiteFooter />
     </div>

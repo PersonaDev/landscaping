@@ -7,7 +7,6 @@ import { Hero } from "../components/Hero";
 import { Ask, Section } from "../components/Section";
 import { Rows } from "../components/ServiceRows";
 import { Towns } from "../components/Towns";
-import { WorkPhoto } from "../components/WorkPhoto";
 import { Faq } from "../components/Faq";
 import { getArea, getService } from "../lib/site";
 import NotFound from "./not-found";
@@ -34,10 +33,8 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
       <main id="main">
         <Hero
           title={area.h1}
-         
           form={<RequestForm addressHint={`Street address, ${area.name}`} />}
-          review
-          proof={<WorkPhoto yard={area.image} />}
+          yard={area.image}
           crumbs={
             <nav className="crumbs" aria-label="Breadcrumb">
               <a href="/">Home</a> / <a href="/#areas">Areas</a>
@@ -47,12 +44,12 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
           <p>{area.intro}</p>
         </Hero>
 
-        <Section tone="cream">
+        <Section>
           <h2>What's different about yards in {area.name}</h2>
           <LocalNotes notes={area.notes} />
         </Section>
 
-        <Section tone="green">
+        <Section tone="pale">
           <h2>What we'd suggest here</h2>
           <Rows
             items={area.popular.map(({ slug, why }) => ({
@@ -63,21 +60,18 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
           />
         </Section>
 
-        <Section tone="white">
-          <div className="ask">
+        <Section>
+          <div className="asked">
             <h2>Questions from {area.name}</h2>
             <Faq items={area.faq} />
           </div>
         </Section>
 
-        <Section tone="cream">
+        <Section tone="pale">
           <h2>Other towns nearby</h2>
           <Towns current={area.name} />
         </Section>
-        <Section tone="green">
-          <h2>Get a price for your yard</h2>
-          <Ask />
-        </Section>
+        <Ask />
       </main>
       <SiteFooter quoteHref="#request" />
     </div>

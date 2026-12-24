@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, MessageCircle } from "lucide-react";
+import { ArrowLeft, Check, MessageCircle } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { usePlanConfig } from "../hooks/usePlanConfig";
 import { visits } from "../lib/quote";
@@ -253,7 +253,7 @@ export function RequestForm({
             )}
 
             <button type="submit" className="btn btn-go">
-              Next <ArrowRight size={19} aria-hidden="true" />
+              Next: your address
             </button>
           </>
         )}
@@ -294,7 +294,7 @@ export function RequestForm({
             <div className="rq-actions">
               {back}
               <button type="submit" className="btn btn-go">
-                Next <ArrowRight size={19} aria-hidden="true" />
+                Next: your contact details
               </button>
             </div>
           </>
@@ -402,11 +402,6 @@ export function RequestForm({
           </>
         )}
       </form>
-      {step === 1 && (
-        <p className="rq-note">
-          Prefer to talk? <a href={PHONE_HREF}>Call or text {PHONE_DISPLAY}</a>
-        </p>
-      )}
     </div>
   );
 }

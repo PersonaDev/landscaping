@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Hero } from "@/components/Hero";
+import { Ask } from "@/components/Section";
 import { SEO } from "@/components/SEO";
 import { REVIEWS } from "@/lib/reviews";
 
@@ -27,10 +28,8 @@ export default function Testimonials() {
               </li>
             ))}
           </ul>
-          <p className="after">
-            <a href="/#request">Request a quote</a> for your own yard.
-          </p>
         </section>
+        <Ask href="/#request" />
       </main>
       <SiteFooter />
     </div>
