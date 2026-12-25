@@ -11,8 +11,8 @@ const TERMS = ["No contract", "Pay after your first visit"];
 
 /** Each one is a full sentence from the customer's review in lib/reviews.ts. */
 export const PROOF: Proof = {
-  words: "Called on a Monday, they were at our house Friday.",
-  who: "Mike & Sue F., El Dorado Hills",
+  words: "They show up every single time, on schedule, and my yard has never looked this good.",
+  who: "Barbara M., El Dorado Hills. Customer since 2023",
 };
 
 interface Props {

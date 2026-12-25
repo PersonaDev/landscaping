@@ -196,7 +196,7 @@ export function RequestForm({
       <form className="ask" ref={box} onSubmit={submit} noValidate aria-label={action}>
         <div className="ask-one">
           <label>
-            <span className="vh">{addressLabel}</span>
+            <span>{addressLabel}</span>
             <input
               {...invalid("address")}
               data-focus=""
@@ -207,7 +207,6 @@ export function RequestForm({
               }}
               autoComplete="street-address"
               enterKeyHint="go"
-              placeholder={addressLabel}
               maxLength={200}
             />
           </label>
@@ -268,10 +267,10 @@ export function RequestForm({
 
       <div className="ask-rest">
         <h2 tabIndex={-1} data-focus="">
-          {walkthrough ? action : "Get your exact price"}
+          {walkthrough ? action : "Where do we send your price?"}
         </h2>
         <p className="ask-at">
-          {address}{" "}
+          {address.split(",")[0]}{" "}
           <button
             type="button"
             onClick={() => {

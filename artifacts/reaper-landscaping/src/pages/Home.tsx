@@ -9,14 +9,15 @@ import { Rows } from "../components/Rows";
 import { PlanMark } from "../components/PlanMark";
 import { usePlanConfig } from "../hooks/usePlanConfig";
 import { calcPrice, dollars, visits } from "../lib/quote";
+import { REVIEWS } from "../lib/reviews";
 import { SERVICES } from "../lib/site";
 
 /** Each one is a full sentence from that customer's review in lib/reviews.ts. */
 const SAID = [
-  PROOF,
   {
-    words: "Switched to EDH and honestly the work is better.",
-    who: "Gary & Linda T., Folsom",
+    words:
+      "They don't need me home, they just show up, do the job right, and send me a text when they're done.",
+    who: "Tom S., El Dorado Hills",
   },
   {
     words: "I can call or text them and they always respond fast.",
@@ -114,10 +115,9 @@ export default function Home() {
             "Lawn care in El\u00a0Dorado\u00a0Hills from\u00a0$45 a\u00a0month"
           }
           form={<RequestForm />}
-          proof={null}
           big
         >
-          <p>10% off your first month</p>
+          <p>1 visit a month, first month 10% off</p>
         </Hero>
 
         <figure className="proof-phone">
@@ -147,6 +147,9 @@ export default function Home() {
               </figure>
             ))}
           </div>
+          <a className="more" href="/testimonials">
+            Read all {REVIEWS.length} reviews
+          </a>
         </Section>
 
         <Section>
