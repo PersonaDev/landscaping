@@ -20,7 +20,6 @@ interface Props {
   /** Job picked when the page opens. */
   service?: string;
   addressLabel?: string;
-  addressHint?: string;
   action?: string;
 }
 
@@ -31,8 +30,7 @@ interface Props {
 export function RequestForm({
   service,
   addressLabel = "Address of your yard",
-  addressHint = "Street and town",
-  action = "Get a price",
+  action = "See my price",
 }: Props) {
   const id = useId();
   const { config } = usePlanConfig();
@@ -60,7 +58,7 @@ export function RequestForm({
     box.current?.scrollIntoView({ block: window.innerWidth > 900 ? "nearest" : "start" });
   }, [open, status]);
 
-  // "Get a price" anywhere on the page lands in the address box. A plan's button also picks the plan.
+  // "See my price" anywhere on the page lands in the address box. A plan's button also picks the plan.
   useEffect(() => {
     const land = (event: MouseEvent) => {
       const link = (event.target as Element).closest<HTMLElement>('a[href="#request"]');
@@ -116,7 +114,7 @@ export function RequestForm({
     }
   }
 
-  const walkthrough = action !== "Get a price";
+  const walkthrough = action !== "See my price";
   const wantsLawn = services.includes(LAWN);
   const yard = lookup.state === "found" ? lookup.yard : null;
   const sized = Boolean(yard && config.sizes?.length);
@@ -198,7 +196,7 @@ export function RequestForm({
       <form className="ask" ref={box} onSubmit={submit} noValidate aria-label={action}>
         <div className="ask-one">
           <label>
-            <span>{addressLabel}</span>
+            <span className="vh">{addressLabel}</span>
             <input
               {...invalid("address")}
               data-focus=""
@@ -209,7 +207,7 @@ export function RequestForm({
               }}
               autoComplete="street-address"
               enterKeyHint="go"
-              placeholder={addressHint}
+              placeholder={addressLabel}
               maxLength={200}
             />
           </label>
@@ -261,7 +259,7 @@ export function RequestForm({
                 {sized && wantsLawn ? "" : "From "}
                 {dollars(price)} a month
               </strong>
-              <p>{dollars(price * 0.9)} your first month. No contract.</p>
+              <p>{dollars(price * 0.9)} your first month</p>
               {wantsLawn && services.length > 1 && <p>The other jobs are priced separately.</p>}
             </>
           )}
@@ -346,7 +344,7 @@ export function RequestForm({
             <strong>{services.join(", ")}</strong>
             {wantsLawn && `: ${config.scopes[plan.scope]?.label}, ${visits(config.frequencies[plan.frequency] ?? config.frequencies[0])}`}{" "}
             <button type="button" onClick={() => setPicking(true)}>
-              Change or add jobs
+              Change jobs
             </button>
           </p>
         )}
@@ -365,15 +363,6 @@ export function RequestForm({
 
         <div className="ask-who">
           <label className="field">
-            <span>Name</span>
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              autoComplete="name"
-              maxLength={100}
-            />
-          </label>
-          <label className="field">
             <span>Phone</span>
             <input
               {...invalid("phone")}
@@ -388,6 +377,15 @@ export function RequestForm({
               maxLength={30}
             />
             {error("phone")}
+          </label>
+          <label className="field">
+            <span>Name (optional)</span>
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              autoComplete="name"
+              maxLength={100}
+            />
           </label>
         </div>
 
@@ -413,9 +411,7 @@ export function RequestForm({
           {status === "sending" ? "Sending…" : status === "failed" ? "Try again" : walkthrough ? action : "Get my exact price"}
         </button>
         <p className="fine">
-          By sending this you agree that we can text or call you
-          {walkthrough ? " about your property" : " to confirm the price"}. See our{" "}
-          <a href="/privacy">privacy page</a>.
+          By sending, you agree we can text or call you. <a href="/privacy">Privacy</a>
         </p>
       </div>
     </form>

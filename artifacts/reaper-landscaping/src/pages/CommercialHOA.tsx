@@ -75,6 +75,7 @@ export default function CommercialHOA() {
         <Hero
           title="Commercial and HOA landscaping in El Dorado Hills"
           proof={null}
+          terms={null}
           form={
             <RequestForm
               service="Commercial or HOA property"

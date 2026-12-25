@@ -46,7 +46,7 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
         <Hero
           title={area.h1}
           proof={PROOF[area.slug]}
-          form={<RequestForm addressHint={`Street, ${area.name}`} />}
+          form={<RequestForm />}
           crumbs={
             <nav className="crumbs" aria-label="Breadcrumb">
               <a href="/">Home</a> / {area.name}
@@ -55,7 +55,7 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
         >
           <p>
             <span>Lawn care from $45 a month.</span>{" "}
-            <span>10% off your first month, no contract.</span>
+            <span>10% off your first month.</span>
           </p>
         </Hero>
 

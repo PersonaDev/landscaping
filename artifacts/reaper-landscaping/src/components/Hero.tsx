@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
-import { PHONE_DISPLAY } from "../lib/site";
-import { smsHref } from "../lib/sms";
 
 export interface Proof {
   words: string;
   who: string;
 }
 
+/** What people worry about before they type an address. All of it is how the business already works. */
+const TERMS = ["No contract", "Pay after your first visit"];
+
 /** Each one is a full sentence from the customer's review in lib/reviews.ts. */
-const PROOF: Proof = {
+export const PROOF: Proof = {
   words: "Called on a Monday, they were at our house Friday.",
   who: "Mike & Sue F., El Dorado Hills",
 };
@@ -19,14 +20,24 @@ interface Props {
   /** One short line under the title. */
   children?: ReactNode;
   form?: ReactNode;
-  /** What a customer said, shown right above the form. */
+  /** What a customer said, shown right under the form. */
   proof?: Proof | null;
+  /** The short promises under the form. */
+  terms?: string[] | null;
   /** The biggest title size, for the home page's short title. */
   big?: boolean;
 }
 
 /** The top of every page. With a form, one calm photo fills the screen behind it. */
-export function Hero({ title, crumbs, children, form, proof = PROOF, big }: Props) {
+export function Hero({
+  title,
+  crumbs,
+  children,
+  form,
+  proof = PROOF,
+  terms = TERMS,
+  big,
+}: Props) {
   if (!form) {
     return (
       <section className="top wrap">
@@ -51,16 +62,20 @@ export function Hero({ title, crumbs, children, form, proof = PROOF, big }: Prop
         {children}
       </div>
       <div className="hero-foot">
+        {form}
+        {terms && (
+          <ul className="terms">
+            {terms.map((term) => (
+              <li key={term}>{term}</li>
+            ))}
+          </ul>
+        )}
         {proof && (
           <figure className="proof">
             <blockquote>&ldquo;{proof.words}&rdquo;</blockquote>
             <figcaption>{proof.who}</figcaption>
           </figure>
         )}
-        {form}
-        <a className="hero-text" href={smsHref(["Hi EDH Landscaping, I'd like a price for my yard."])}>
-          Or text us a photo: {PHONE_DISPLAY}
-        </a>
       </div>
     </section>
   );

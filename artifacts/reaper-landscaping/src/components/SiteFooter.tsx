@@ -1,21 +1,24 @@
 import { useEffect, useState } from "react";
 import { PHONE_DISPLAY, PHONE_HREF } from "../lib/site";
 import { count } from "../lib/count";
+import { smsHref } from "../lib/sms";
 import { Towns } from "./Towns";
 
 export function SiteFooter({
   quoteHref = "/#request",
-  action = "Get a price",
+  action = "See my price",
 }: {
   quoteHref?: string;
   action?: string;
 }) {
-  // The bar would cover the form it points to, so it steps aside while the form is on screen.
+  // Call and Text stay in reach the whole way down. The price button joins them once the form has scrolled away.
   const [formVisible, setFormVisible] = useState(quoteHref === "#request");
   useEffect(() => {
     const form = document.querySelector(".hero");
     if (!form) return;
-    const observer = new IntersectionObserver(([entry]) => setFormVisible(entry.isIntersecting));
+    const observer = new IntersectionObserver(([entry]) =>
+      setFormVisible(entry.isIntersecting),
+    );
     observer.observe(form);
     return () => observer.disconnect();
   }, []);
@@ -24,7 +27,8 @@ export function SiteFooter({
   useEffect(() => {
     count("visit");
     const tapped = (event: MouseEvent) => {
-      const href = (event.target as Element).closest("a")?.getAttribute("href") ?? "";
+      const href =
+        (event.target as Element).closest("a")?.getAttribute("href") ?? "";
       if (href.startsWith("tel:")) count("call");
       if (href.startsWith("sms:")) count("text");
     };
@@ -58,11 +62,18 @@ export function SiteFooter({
           </div>
         </div>
       </footer>
-      <div className="mb" data-away={formVisible}>
+      <div className="mb" data-form={formVisible}>
         <a href={PHONE_HREF}>Call</a>
-        <a className="btn" href={quoteHref}>
-          {action}
+        <a
+          href={smsHref(["Hi EDH Landscaping, I'd like a price for my yard."])}
+        >
+          Text{formVisible && " a photo"}
         </a>
+        {!formVisible && (
+          <a className="btn" href={quoteHref}>
+            {action}
+          </a>
+        )}
       </div>
     </>
   );

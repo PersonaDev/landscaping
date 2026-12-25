@@ -1,27 +1,35 @@
-import { Fragment } from "react";
 import { SEO } from "../components/SEO";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
-import { Hero } from "../components/Hero";
+import { Hero, PROOF } from "../components/Hero";
 import { Section } from "../components/Section";
+import { Rows } from "../components/Rows";
 import { PlanMark } from "../components/PlanMark";
 import { usePlanConfig } from "../hooks/usePlanConfig";
 import { calcPrice, dollars, visits } from "../lib/quote";
-import { REVIEWS } from "../lib/reviews";
 import { SERVICES } from "../lib/site";
 
-/** Reviews about what people ask first: is it worth it, do they answer, do they show up. */
-const HOME_REVIEWS = ["Gary & Linda T.", "Richard K.", "Tom S."].map(
-  (name) => REVIEWS.find((review) => review.name === name)!,
-);
+/** Each one is a full sentence from that customer's review in lib/reviews.ts. */
+const SAID = [
+  {
+    words: "Switched to EDH and honestly the work is better.",
+    who: "Gary & Linda T., Folsom",
+  },
+  {
+    words: "I can call or text them and they always respond fast.",
+    who: "Richard K., El Dorado Hills",
+  },
+];
 
-const BY_THE_JOB = [
-  ...SERVICES.filter((service) => service.slug !== "lawn-care").map((service) => ({
-    name: service.name.toLowerCase(),
-    href: `/services/${service.slug}`,
-  })),
-  { name: "commercial or HOA properties", href: "/commercial-hoa" },
+const OTHER_JOBS = [
+  ...SERVICES.filter((service) => service.slug !== "lawn-care").map(
+    ({ slug, name }) => ({
+      href: `/services/${slug}`,
+      name,
+    }),
+  ),
+  { href: "/commercial-hoa", name: "Commercial and HOA" },
 ];
 
 /** "Garden bed care", "Fertilizer", "Aeration" become "garden bed care, fertilizer and aeration". */
@@ -63,12 +71,18 @@ function Prices() {
               </th>
               <td className="prices-what">
                 {level > 0
-                  ? `Everything in ${config.scopes[level - 1].label}, plus ${list(jobs)}`
+                  ? `${config.scopes[level - 1].label}, plus ${list(jobs)}`
                   : capital(list(jobs))}
               </td>
               {config.frequencies.map((frequency, index) => (
-                <td className="prices-cost" data-visits={visits(frequency)} key={frequency.label}>
-                  {dollars(calcPrice(index, level, config.frequencies, config.scopes))}
+                <td
+                  className="prices-cost"
+                  data-visits={visits(frequency)}
+                  key={frequency.label}
+                >
+                  {dollars(
+                    calcPrice(index, level, config.frequencies, config.scopes),
+                  )}
                 </td>
               ))}
               <td className="prices-go">
@@ -84,19 +98,7 @@ function Prices() {
   );
 }
 
-function Said({ review }: { review: (typeof REVIEWS)[number] }) {
-  return (
-    <figure>
-      <blockquote>&ldquo;{review.text}&rdquo;</blockquote>
-      <figcaption>
-        {review.name}, {review.location}
-      </figcaption>
-    </figure>
-  );
-}
-
 export default function Home() {
-  const [lead, ...others] = HOME_REVIEWS;
   return (
     <div className="site">
       <SEO
@@ -105,37 +107,26 @@ export default function Home() {
       />
       <SiteHeader onPhoto />
       <main id="main">
-        <Hero title="Landscaping in El Dorado Hills" form={<RequestForm />} big>
-          <p>
-            <span>Lawn care from $45 a month.</span>{" "}
-            <span>10% off your first month, no contract.</span>
-          </p>
+        <Hero
+          title={
+            "Lawn care in El\u00a0Dorado\u00a0Hills from\u00a0$45 a\u00a0month"
+          }
+          form={<RequestForm />}
+          big
+        >
+          <p>10% off your first month</p>
         </Hero>
-
-        <Section id="prices">
-          <h2>Lawn care prices</h2>
-          <Prices />
-          <p className="by-job">
-            Priced by the job:{" "}
-            {BY_THE_JOB.map(({ name, href }, index) => (
-              <Fragment key={href}>
-                {index > 0 && (index === BY_THE_JOB.length - 1 ? " and " : ", ")}
-                <a href={href}>{name}</a>
-              </Fragment>
-            ))}
-            . Lawn care prices are starting prices, and we confirm yours before the first visit. New
-            regular plans get 10% off the first month.
-          </p>
-        </Section>
 
         <figure className="joined" id="work">
           <div>
             <picture>
-              <source media="(max-width: 900px)" srcSet="/images/lawn-phone.webp" />
+              <source
+                media="(max-width: 900px)"
+                srcSet="/images/lawn-phone.webp"
+              />
               <img
                 src="/images/lawn-wide.webp"
                 alt="One of our front lawns, uncut on the left and freshly cut on the right"
-                loading="lazy"
                 decoding="async"
               />
             </picture>
@@ -145,17 +136,34 @@ export default function Home() {
             <span>After</span>
           </figcaption>
         </figure>
+        <figure className="proof-phone">
+          <blockquote>&ldquo;{PROOF.words}&rdquo;</blockquote>
+          <figcaption>{PROOF.who}</figcaption>
+        </figure>
+
+        <Section id="prices">
+          <h2>Lawn care prices</h2>
+          <Prices />
+          <p className="by-job">
+            Starting prices. We confirm yours before the first visit.
+          </p>
+        </Section>
 
         <Section id="reviews">
           <h2 className="vh">What customers say</h2>
           <div className="said">
-            <Said review={lead} />
-            <div>
-              {others.map((review) => (
-                <Said key={review.name} review={review} />
-              ))}
-            </div>
+            {SAID.map(({ words, who }) => (
+              <figure key={who}>
+                <blockquote>&ldquo;{words}&rdquo;</blockquote>
+                <figcaption>{who}</figcaption>
+              </figure>
+            ))}
           </div>
+        </Section>
+
+        <Section>
+          <h2>Other jobs</h2>
+          <Rows items={OTHER_JOBS} />
         </Section>
       </main>
       <SiteFooter quoteHref="#request" />

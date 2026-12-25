@@ -24,11 +24,10 @@ export function SiteHeader({ onPhoto = false }: { onPhoto?: boolean }) {
             {label}
           </a>
         ))}
-        {!onPhoto && <a href="/#request">Get a price</a>}
+        {!onPhoto && <a href="/#request">See my price</a>}
       </nav>
       <a className="sh-phone" href={PHONE_HREF}>
-        <span>{PHONE_DISPLAY}</span>
-        <span>Call now</span>
+        {PHONE_DISPLAY}
       </a>
     </header>
   );

@@ -55,11 +55,11 @@ export function ArticleView({
             <article>
               <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: post.body }} />
             </article>
-            <aside className="blog-quote-card" aria-label="Get a price">
+            <aside className="blog-quote-card" aria-label="See my price">
               <p className="blog-quote-card-title">Want help with your yard?</p>
               <p>Enter your address and see what it costs.</p>
               <a className="btn" href="/#request">
-                Get a price
+                See my price
               </a>
               <a className="blog-quote-phone" href={PHONE_HREF}>
                 Call {PHONE_DISPLAY}

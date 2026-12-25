@@ -19,8 +19,7 @@ export function YardPhoto({
       <p className="yard yard-empty">Finding your yard…</p>
     ) : (
       <p className="yard yard-missing">
-        We couldn't find that address on the map. Check it, or send it and we'll measure the yard for
-        you.
+        We couldn't find that address. Check it, or send it and we'll measure the yard for you.
       </p>
     );
   }
