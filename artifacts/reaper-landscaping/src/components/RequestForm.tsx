@@ -231,12 +231,14 @@ export function RequestForm({
           {address}.
         </p>
         <p>
-          Want it sooner? Text us photos of the yard, or call{" "}
-          <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>.
+          For a faster answer, text it to us too. It's already written.
         </p>
         <a className="btn" href={asText()}>
-          Text us photos
+          Text it to us too
         </a>
+        <p>
+          Or call <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>
+        </p>
       </form>
     );
   }

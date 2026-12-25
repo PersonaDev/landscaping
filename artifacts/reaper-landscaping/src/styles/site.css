@@ -60,6 +60,8 @@
 .hero-big h1 { font-size: clamp(38px, 4.4vw, 68px); max-width: 8.6em; }
 .hero-copy > p { margin-top: 14px; font-size: clamp(18px, 1.5vw, 22px); font-weight: 500; max-width: 30em; }
 .hero-copy > p span { display: inline-block; }
+.offer strong { display: block; font-size: clamp(27px, 2.5vw, 38px); font-weight: 600; line-height: 1.15; letter-spacing: -0.035em; color: var(--amber); }
+.site .offer span { display: block; margin-top: 3px; }
 /* The open form needs the room, so the block takes the whole width. */
 .hero:has(.ask-open) { min-height: 0; }
 .hero:has(.ask-open) .hero-photo { display: none; }
@@ -258,6 +260,8 @@ main > .section:last-child { padding-bottom: clamp(80px, 9vw, 128px); }
   .joined figcaption { inset: auto 0 0; grid-template-columns: 50% 1fr; }
   /* The home page shows this quote under the photo instead, so the form stays high. */
   .hero-big .proof { display: none; }
+  /* The next step shows the first month's price, so the discount can wait until then. */
+  .hero-big .terms li:first-child { display: none; }
   .site { --gap: 20px; }
   .sh { padding-top: 20px; gap: 16px; }
   .sh-nav { display: none; }

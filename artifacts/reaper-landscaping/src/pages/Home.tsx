@@ -11,6 +11,7 @@ import { usePlanConfig } from "../hooks/usePlanConfig";
 import { calcPrice, dollars, visits } from "../lib/quote";
 import { REVIEWS } from "../lib/reviews";
 import { SERVICES } from "../lib/site";
+import { smsHref } from "../lib/sms";
 
 /** Each one is a full sentence from that customer's review in lib/reviews.ts. */
 const SAID = [
@@ -111,13 +112,15 @@ export default function Home() {
       <SiteHeader onPhoto />
       <main id="main">
         <Hero
-          title={
-            "Lawn care in El\u00a0Dorado\u00a0Hills from\u00a0$45 a\u00a0month"
-          }
+          title={"El\u00a0Dorado\u00a0Hills lawn\u00a0care that\u00a0shows\u00a0up"}
           form={<RequestForm />}
+          terms={["10% off your first month", "No contract", "Pay after your first visit"]}
           big
         >
-          <p>1 visit a month, first month 10% off</p>
+          <p className="offer">
+            <strong>From $45 a month</strong>
+            <span>1 visit: mowing, edging and weeding</span>
+          </p>
         </Hero>
 
         <figure className="proof-phone">
@@ -129,7 +132,9 @@ export default function Home() {
           <h2>Lawn care prices</h2>
           <Prices />
           <p className="by-job">
-            Starting prices. We confirm yours before the first visit.
+            Starting prices. We confirm yours before the first visit, and text you when the yard is
+            done. Want it weekly?{" "}
+            <a href={smsHref(["Hi EDH Landscaping, I'd like a price for weekly lawn care."])}>Text us</a>
           </p>
         </Section>
 
