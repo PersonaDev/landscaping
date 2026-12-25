@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { PHONE_DISPLAY, PHONE_HREF } from "../lib/site";
+import { count } from "../lib/count";
 import { Towns } from "./Towns";
 
 export function SiteFooter({
@@ -17,6 +18,18 @@ export function SiteFooter({
     const observer = new IntersectionObserver(([entry]) => setFormVisible(entry.isIntersecting));
     observer.observe(form);
     return () => observer.disconnect();
+  }, []);
+
+  // Every public page has this footer, so visits, calls and texts are counted here.
+  useEffect(() => {
+    count("visit");
+    const tapped = (event: MouseEvent) => {
+      const href = (event.target as Element).closest("a")?.getAttribute("href") ?? "";
+      if (href.startsWith("tel:")) count("call");
+      if (href.startsWith("sms:")) count("text");
+    };
+    document.addEventListener("click", tapped);
+    return () => document.removeEventListener("click", tapped);
   }, []);
 
   return (

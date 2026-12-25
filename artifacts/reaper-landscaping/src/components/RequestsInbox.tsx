@@ -21,6 +21,8 @@ interface QuoteRequest {
   createdAt: string;
 }
 
+type Counts = Record<"visit" | "price" | "call" | "text" | "sent", number>;
+
 const showPhone = (phone: string) =>
   phone.replace(/^(\d{3})(\d{3})(\d{4})$/, "($1) $2-$3");
 
@@ -36,6 +38,7 @@ const showTime = (value: string) =>
 export function RequestsInbox({ onSignedOut }: { onSignedOut: () => void }) {
   const [requests, setRequests] = useState<QuoteRequest[] | null>(null);
   const [alerts, setAlerts] = useState(true);
+  const [counts, setCounts] = useState<Counts | null>(null);
   const [filter, setFilter] = useState<Status | "Open" | "All">("Open");
   const [error, setError] = useState("");
 
@@ -48,6 +51,7 @@ export function RequestsInbox({ onSignedOut }: { onSignedOut: () => void }) {
       const data = await response.json();
       setRequests(data.requests);
       setAlerts(data.alerts);
+      setCounts(data.counts);
     } catch {
       setError("The requests didn't load. Check your connection and refresh.");
     }
@@ -121,6 +125,26 @@ export function RequestsInbox({ onSignedOut }: { onSignedOut: () => void }) {
         <p role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-[15px] text-red-800">
           {error}
         </p>
+      )}
+
+      {counts && (
+        <dl className="mb-5 grid grid-cols-2 sm:grid-cols-5 gap-x-4 gap-y-3 rounded-2xl bg-white p-5 text-[#12241a]">
+          <div className="col-span-full text-[15px] text-stone-600">Last 30 days</div>
+          {(
+            [
+              ["visit", "Visitors"],
+              ["price", "Looked up a price"],
+              ["sent", "Sent a request"],
+              ["call", "Tapped to call"],
+              ["text", "Tapped to text"],
+            ] as const
+          ).map(([step, label]) => (
+            <div key={step} className="flex flex-col-reverse justify-end">
+              <dt className="text-[14px] leading-tight text-stone-600">{label}</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{counts[step].toLocaleString("en-US")}</dd>
+            </div>
+          ))}
+        </dl>
       )}
 
       <div className="flex gap-2 overflow-x-auto pb-1 mb-5" role="group" aria-label="Show">

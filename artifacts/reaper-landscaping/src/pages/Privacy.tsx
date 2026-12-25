@@ -39,8 +39,8 @@ export default function Privacy() {
           </p>
           <h2>Visitor counts</h2>
           <p>
-            We count visits and form use so we can improve the site. We don't put your name, phone
-            number or address in those counts.
+            We count visits, form use, and taps to call or text so we can improve the site. We don't
+            put your name, phone number or address in those counts.
           </p>
           <h2>Do Not Track</h2>
           <p>We don't follow you across other websites, so the site works the same either way.</p>

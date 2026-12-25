@@ -35,9 +35,9 @@ const COUNTIES = [
 const TOWNS = COUNTIES.flatMap((county) => county.towns);
 
 const STREET_TYPES = {
-  AVENUE: "AVE", AV: "AVE", BOULEVARD: "BLVD", BL: "BLVD", CIRCLE: "CIR", CR: "CIR", COURT: "CT",
+  AVENUE: "AVE", AV: "AVE", BOULEVARD: "BLVD", BL: "BLVD", BVLD: "BLVD", BLV: "BLVD", CIRCLE: "CIR", CR: "CIR", COURT: "CT",
   DRIVE: "DR", HIGHWAY: "HWY", LANE: "LN", LOOP: "LOOP", LP: "LOOP", PARKWAY: "PKWY", PKY: "PKWY",
-  PLACE: "PL", PLAZA: "PLZ", POINT: "PT", ROAD: "RD", RUN: "RUN", SQUARE: "SQ", STREET: "ST",
+  PLACE: "PL", STR: "ST", PLAZA: "PLZ", POINT: "PT", ROAD: "RD", RUN: "RUN", SQUARE: "SQ", STREET: "ST",
   TERRACE: "TER", TERR: "TER", TRAIL: "TRL", TR: "TRL", WAY: "WAY", WY: "WAY",
 };
 const TYPES = new Set(Object.values(STREET_TYPES));
@@ -61,6 +61,8 @@ function readAddress(text) {
   const clean = String(text ?? "")
     .slice(0, 200)
     .toUpperCase()
+    .replace(/^\s*(\d+)\s*,/, "$1 ")
+    .replace(/\bEDH\b/g, "EL DORADO HILLS")
     .replace(/\b(?:APT|UNIT|SUITE|STE)\b\.?\s*\w+|#\s*\w+/g, " ");
   const zip = clean.match(/\b(9\d{4})(?:-\d{4})?\s*(?:,?\s*USA)?\s*$/)?.[1] ?? "";
   let rest = clean

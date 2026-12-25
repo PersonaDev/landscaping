@@ -1,4 +1,17 @@
 import type { ReactNode } from "react";
+import { PHONE_DISPLAY } from "../lib/site";
+import { smsHref } from "../lib/sms";
+
+export interface Proof {
+  words: string;
+  who: string;
+}
+
+/** Each one is a full sentence from the customer's review in lib/reviews.ts. */
+const PROOF: Proof = {
+  words: "Called on a Monday, they were at our house Friday.",
+  who: "Mike & Sue F., El Dorado Hills",
+};
 
 interface Props {
   title: string;
@@ -6,12 +19,14 @@ interface Props {
   /** One short line under the title. */
   children?: ReactNode;
   form?: ReactNode;
+  /** What a customer said, shown right above the form. */
+  proof?: Proof | null;
   /** The biggest title size, for the home page's short title. */
   big?: boolean;
 }
 
 /** The top of every page. With a form, one calm photo fills the screen behind it. */
-export function Hero({ title, crumbs, children, form, big }: Props) {
+export function Hero({ title, crumbs, children, form, proof = PROOF, big }: Props) {
   if (!form) {
     return (
       <section className="top wrap">
@@ -35,7 +50,18 @@ export function Hero({ title, crumbs, children, form, big }: Props) {
         <h1>{title}</h1>
         {children}
       </div>
-      {form}
+      <div className="hero-foot">
+        {proof && (
+          <figure className="proof">
+            <blockquote>&ldquo;{proof.words}&rdquo;</blockquote>
+            <figcaption>{proof.who}</figcaption>
+          </figure>
+        )}
+        {form}
+        <a className="hero-text" href={smsHref(["Hi EDH Landscaping, I'd like a price for my yard."])}>
+          Or text us a photo: {PHONE_DISPLAY}
+        </a>
+      </div>
     </section>
   );
 }

@@ -27,7 +27,8 @@ export function SiteHeader({ onPhoto = false }: { onPhoto?: boolean }) {
         {!onPhoto && <a href="/#request">Get a price</a>}
       </nav>
       <a className="sh-phone" href={PHONE_HREF}>
-        {PHONE_DISPLAY}
+        <span>{PHONE_DISPLAY}</span>
+        <span>Call now</span>
       </a>
     </header>
   );

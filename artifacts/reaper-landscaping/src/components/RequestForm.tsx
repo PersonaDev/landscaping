@@ -2,23 +2,19 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { track } from "@vercel/analytics";
 import { usePlanConfig } from "../hooks/usePlanConfig";
 import { calcPrice, dollars, sizeAddon, visits } from "../lib/quote";
-import { PHONE_DISPLAY, PHONE_HREF, SERVICE_OPTIONS, SMS_NUMBER } from "../lib/site";
+import { count } from "../lib/count";
+import { PHONE_DISPLAY, PHONE_HREF, SERVICE_OPTIONS } from "../lib/site";
+import { smsHref } from "../lib/sms";
 import { YardPhoto, type Yard } from "./YardPhoto";
 
 const LAWN = "Regular lawn care";
 /** Jobs that need a few words from the customer before we can price them. */
 const NEEDS_WORDS = ["Commercial or HOA property", "Something else"];
 
-type Errors = Partial<Record<"services" | "address" | "name" | "phone", string>>;
+type Errors = Partial<Record<"services" | "address" | "phone", string>>;
 type Lookup = { state: "looking" | "missing" } | { state: "found"; yard: Yard };
 
 const digits = (value: string) => value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
-
-function smsHref(lines: string[]) {
-  const separator =
-    typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent) ? "&" : "?";
-  return `sms:${SMS_NUMBER}${separator}body=${encodeURIComponent(lines.filter(Boolean).join(" "))}`;
-}
 
 interface Props {
   /** Job picked when the page opens. */
@@ -28,7 +24,10 @@ interface Props {
   action?: string;
 }
 
-/** One box for the address. It opens into the yard from above, a price and the rest of the form. */
+/**
+ * One box for the address. It opens into the yard from above, a price and the shortest form that
+ * works: a job is already picked, and only the phone number has to be typed.
+ */
 export function RequestForm({
   service,
   addressLabel = "Address of your yard",
@@ -42,7 +41,8 @@ export function RequestForm({
   const [errors, setErrors] = useState<Errors>({});
   const [lookup, setLookup] = useState<Lookup>({ state: "looking" });
   const [address, setAddress] = useState("");
-  const [services, setServices] = useState(service ? [service] : []);
+  const [services, setServices] = useState([service ?? LAWN]);
+  const [picking, setPicking] = useState(false);
   const [plan, setPlan] = useState({ scope: 0, frequency: 0 });
   const [details, setDetails] = useState("");
   const [name, setName] = useState("");
@@ -116,6 +116,7 @@ export function RequestForm({
     }
   }
 
+  const walkthrough = action !== "Get a price";
   const wantsLawn = services.includes(LAWN);
   const yard = lookup.state === "found" ? lookup.yard : null;
   const sized = Boolean(yard && config.sizes?.length);
@@ -143,11 +144,14 @@ export function RequestForm({
       moved.current = true;
       setOpen(true);
       track("Request step 2");
+      count("price");
       findYard();
       return;
     }
-    if (services.length === 0) found.services = "Pick at least one job.";
-    if (name.trim().length < 2) found.name = "Enter your name.";
+    if (services.length === 0) {
+      found.services = "Pick at least one job.";
+      setPicking(true);
+    }
     if (digits(phone).length !== 10) found.phone = "Enter a 10-digit number.";
     if (showErrors(found)) return;
     moved.current = true;
@@ -204,6 +208,7 @@ export function RequestForm({
                 clear("address");
               }}
               autoComplete="street-address"
+              enterKeyHint="go"
               placeholder={addressHint}
               maxLength={200}
             />
@@ -224,9 +229,14 @@ export function RequestForm({
           Request sent
         </h2>
         <p>
-          Thanks, {name.trim().split(" ")[0]}. We'll text or call {phone} about {address}.
+          Thanks{name.trim() && `, ${name.trim().split(" ")[0]}`}. We'll text or call{" "}
+          <span className="together">{phone}</span> about{" "}
+          {address}.
         </p>
-        <p>Photos help us price it faster.</p>
+        <p>
+          Want it sooner? Text us photos of the yard, or call{" "}
+          <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>.
+        </p>
         <a className="btn" href={asText()}>
           Text us photos
         </a>
@@ -251,10 +261,7 @@ export function RequestForm({
                 {sized && wantsLawn ? "" : "From "}
                 {dollars(price)} a month
               </strong>
-              <p>
-                {dollars(price * 0.9)} the first month. No contract. We confirm the price before the
-                first visit.
-              </p>
+              <p>{dollars(price * 0.9)} your first month. No contract.</p>
               {wantsLawn && services.length > 1 && <p>The other jobs are priced separately.</p>}
             </>
           )}
@@ -263,7 +270,7 @@ export function RequestForm({
 
       <div className="ask-rest">
         <h2 tabIndex={-1} data-focus="">
-          What does your yard need?
+          {walkthrough ? action : "Get your exact price"}
         </h2>
         <p className="ask-at">
           {address}{" "}
@@ -281,55 +288,67 @@ export function RequestForm({
           </button>
         </p>
 
-        <fieldset aria-describedby={errors.services ? `${id}-services` : undefined}>
-          <legend className="vh">Jobs</legend>
-          <div className="picks">
-            {SERVICE_OPTIONS.map((job, index) => (
-              <label key={job}>
-                <input
-                  type="checkbox"
-                  checked={services.includes(job)}
-                  data-field={index === 0 ? "services" : undefined}
-                  onChange={() => {
-                    clear("services");
-                    setServices((current) =>
-                      current.includes(job) ? current.filter((item) => item !== job) : [...current, job],
-                    );
-                  }}
-                />
-                <span>{job}</span>
-              </label>
-            ))}
-          </div>
-          {error("services")}
-        </fieldset>
+        {picking ? (
+          <>
+            <fieldset aria-describedby={errors.services ? `${id}-services` : undefined}>
+              <legend className="vh">Jobs</legend>
+              <div className="picks">
+                {SERVICE_OPTIONS.map((job, index) => (
+                  <label key={job}>
+                    <input
+                      type="checkbox"
+                      checked={services.includes(job)}
+                      data-field={index === 0 ? "services" : undefined}
+                      onChange={() => {
+                        clear("services");
+                        setServices((current) =>
+                          current.includes(job) ? current.filter((item) => item !== job) : [...current, job],
+                        );
+                      }}
+                    />
+                    <span>{job}</span>
+                  </label>
+                ))}
+              </div>
+              {error("services")}
+            </fieldset>
 
-        {wantsLawn && (
-          <fieldset className="ask-plan">
-            <legend>Lawn care plan</legend>
-            <div>
-              {(
-                [
-                  ["scope", config.scopes.map((scope) => scope.label)],
-                  ["frequency", config.frequencies.map(visits)],
-                ] as const
-              ).map(([key, labels]) => (
-                <div className="picks" key={key}>
-                  {labels.map((label, index) => (
-                    <label key={label}>
-                      <input
-                        type="radio"
-                        name={`${id}-${key}`}
-                        checked={plan[key] === index}
-                        onChange={() => setPlan((current) => ({ ...current, [key]: index }))}
-                      />
-                      <span>{label}</span>
-                    </label>
+            {wantsLawn && (
+              <fieldset className="ask-plan">
+                <legend>Lawn care plan</legend>
+                <div>
+                  {(
+                    [
+                      ["scope", config.scopes.map((scope) => scope.label)],
+                      ["frequency", config.frequencies.map(visits)],
+                    ] as const
+                  ).map(([key, labels]) => (
+                    <div className="picks" key={key}>
+                      {labels.map((label, index) => (
+                        <label key={label}>
+                          <input
+                            type="radio"
+                            name={`${id}-${key}`}
+                            checked={plan[key] === index}
+                            onChange={() => setPlan((current) => ({ ...current, [key]: index }))}
+                          />
+                          <span>{label}</span>
+                        </label>
+                      ))}
+                    </div>
                   ))}
                 </div>
-              ))}
-            </div>
-          </fieldset>
+              </fieldset>
+            )}
+          </>
+        ) : (
+          <p className="ask-for">
+            <strong>{services.join(", ")}</strong>
+            {wantsLawn && `: ${config.scopes[plan.scope]?.label}, ${visits(config.frequencies[plan.frequency] ?? config.frequencies[0])}`}{" "}
+            <button type="button" onClick={() => setPicking(true)}>
+              Change or add jobs
+            </button>
+          </p>
         )}
 
         {services.some((job) => NEEDS_WORDS.includes(job)) && (
@@ -348,22 +367,18 @@ export function RequestForm({
           <label className="field">
             <span>Name</span>
             <input
-              {...invalid("name")}
               value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-                clear("name");
-              }}
+              onChange={(event) => setName(event.target.value)}
               autoComplete="name"
               maxLength={100}
             />
-            {error("name")}
           </label>
           <label className="field">
             <span>Phone</span>
             <input
               {...invalid("phone")}
               type="tel"
+              enterKeyHint="send"
               value={phone}
               onChange={(event) => {
                 setPhone(event.target.value);
@@ -395,10 +410,11 @@ export function RequestForm({
           </p>
         )}
         <button type="submit" className="btn" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : status === "failed" ? "Try again" : "Send request"}
+          {status === "sending" ? "Sending…" : status === "failed" ? "Try again" : walkthrough ? action : "Get my exact price"}
         </button>
         <p className="fine">
-          By sending this you agree that we can text or call you about your request. See our{" "}
+          By sending this you agree that we can text or call you
+          {walkthrough ? " about your property" : " to confirm the price"}. See our{" "}
           <a href="/privacy">privacy page</a>.
         </p>
       </div>

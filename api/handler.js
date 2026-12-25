@@ -576,6 +576,63 @@ app.post("/api/yard", async (req, res) => {
   }
 });
 
+// ── Counts ───────────────────────────────────────────────────────────────────
+// How many people visit, look up a price, call, text or send a request. Totals per day only:
+// nothing about who they are.
+
+const COUNTED = ["visit", "price", "call", "text"];
+let countsTable;
+function ensureCountsTable() {
+  countsTable ??= pool
+    .query(
+      `CREATE TABLE IF NOT EXISTS site_counts (
+         day   DATE NOT NULL DEFAULT CURRENT_DATE,
+         step  TEXT NOT NULL,
+         total INTEGER NOT NULL DEFAULT 0,
+         PRIMARY KEY (day, step)
+       )`,
+    )
+    .catch((err) => {
+      countsTable = undefined;
+      throw err;
+    });
+  return countsTable;
+}
+
+async function addCount(step) {
+  try {
+    await ensureCountsTable();
+    await pool.query(
+      `INSERT INTO site_counts (step, total) VALUES ($1, 1)
+       ON CONFLICT (day, step) DO UPDATE SET total = site_counts.total + 1`,
+      [step],
+    );
+  } catch (err) {
+    console.error("[counts] not saved:", err.message);
+  }
+}
+
+/** Totals for the last 30 days, or null when they can't be read. */
+async function recentCounts() {
+  try {
+    await ensureCountsTable();
+    const { rows } = await pool.query(
+      `SELECT step, SUM(total)::int AS total FROM site_counts
+       WHERE day > CURRENT_DATE - 30 GROUP BY step`,
+    );
+    const totals = Object.fromEntries(rows.map(({ step, total }) => [step, total]));
+    return Object.fromEntries([...COUNTED, "sent"].map((step) => [step, totals[step] ?? 0]));
+  } catch (err) {
+    console.error("[counts] not read:", err.message);
+    return null;
+  }
+}
+
+app.post("/api/count", async (req, res) => {
+  if (pool && COUNTED.includes(req.body?.step)) await addCount(req.body.step);
+  res.status(204).end();
+});
+
 const REQUEST_STATUSES = ["New", "Contacted", "Quoted", "Won", "Lost"];
 const REQUESTS_PER_HOUR = 5;
 
@@ -630,7 +687,8 @@ const yardText = ({ lotSqFt, greenSqFt }) =>
 function readRequest(body) {
   const phone = cleanText(body.phone, 30).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
   const request = {
-    name: cleanText(body.name, 100),
+    // Only the phone number and the address are needed to answer someone.
+    name: cleanText(body.name, 100) || "New customer",
     phone,
     email: cleanText(body.email, 200),
     address: cleanText(body.address, 200),
@@ -644,7 +702,6 @@ function readRequest(body) {
     yard: readYard(body.yard),
     page: cleanText(body.page, 200),
   };
-  if (request.name.length < 2) return { error: "Enter your name" };
   if (phone.length !== 10) return { error: "Enter a 10-digit phone number" };
   if (request.address.length < 5) return { error: "Enter the address of the yard" };
   if (request.services.length === 0) return { error: "Pick at least one job" };
@@ -740,7 +797,7 @@ app.post("/api/requests", async (req, res) => {
     console.error("[requests] save failed:", err.message);
     return res.status(500).json({ error: "Your request could not be saved" });
   }
-  await sendRequestAlert(request);
+  await Promise.all([sendRequestAlert(request), addCount("sent")]);
   res.status(201).json({ ok: true });
 });
 
@@ -751,7 +808,7 @@ app.get("/api/requests", requireAuth, async (_req, res) => {
     const { rows } = await pool.query(
       `SELECT ${REQUEST_COLUMNS} FROM quote_requests ORDER BY created_at DESC LIMIT 500`,
     );
-    res.json({ requests: rows, alerts: alertsReady() });
+    res.json({ requests: rows, alerts: alertsReady(), counts: await recentCounts() });
   } catch (err) {
     console.error("[requests] list failed:", err.message);
     res.status(500).json({ error: "Requests could not be loaded" });

@@ -15,11 +15,12 @@ export function YardPhoto({
   lookup: { state: "looking" | "missing" } | { state: "found"; yard: Yard };
 }) {
   if (lookup.state !== "found") {
-    return (
-      <p className="yard yard-empty">
-        {lookup.state === "looking"
-          ? "Finding your yard…"
-          : "We couldn't find that address on the map. Check it, or send your request and we'll look it up."}
+    return lookup.state === "looking" ? (
+      <p className="yard yard-empty">Finding your yard…</p>
+    ) : (
+      <p className="yard yard-missing">
+        We couldn't find that address on the map. Check it, or send it and we'll measure the yard for
+        you.
       </p>
     );
   }
@@ -29,7 +30,7 @@ export function YardPhoto({
     <figure className="yard">
       <div>
         <img src={photo} width="960" height="720" alt="Your yard from above, with the lot outlined" />
-        <svg viewBox="0 0 100 75" aria-hidden="true">
+        <svg viewBox="0 0 100 75" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <path d={`M0,0H100V75H0Z M${edge}Z`} fillRule="evenodd" />
           <polygon points={edge} />
         </svg>

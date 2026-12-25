@@ -3,13 +3,25 @@ import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
 import { Notes } from "../components/Notes";
-import { Hero } from "../components/Hero";
+import { Hero, type Proof } from "../components/Hero";
 import { Section } from "../components/Section";
 import { Rows } from "../components/Rows";
 import { WorkPhoto } from "../components/WorkPhoto";
 import { Faq } from "../components/Faq";
 import { getArea, getService } from "../lib/site";
 import NotFound from "./not-found";
+
+/** Full sentences from reviews by customers in that town. */
+const PROOF: Record<string, Proof> = {
+  folsom: {
+    words: "We've referred three families on our street already.",
+    who: "Gary & Linda T., Folsom",
+  },
+  "granite-bay": {
+    words: "EDH quoted it reasonably and has handled it every two weeks without fail.",
+    who: "Diane R., Granite Bay",
+  },
+};
 
 export default function AreaPage({ params }: { params: { slug: string } }) {
   const area = getArea(params.slug);
@@ -33,6 +45,7 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
       <main id="main">
         <Hero
           title={area.h1}
+          proof={PROOF[area.slug]}
           form={<RequestForm addressHint={`Street, ${area.name}`} />}
           crumbs={
             <nav className="crumbs" aria-label="Breadcrumb">
@@ -40,7 +53,10 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
             </nav>
           }
         >
-          <p>Lawn care from $45 a month, no contract</p>
+          <p>
+            <span>Lawn care from $45 a month.</span>{" "}
+            <span>10% off your first month, no contract.</span>
+          </p>
         </Hero>
 
         <Section>

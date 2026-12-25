@@ -11,8 +11,8 @@ import { calcPrice, dollars, visits } from "../lib/quote";
 import { REVIEWS } from "../lib/reviews";
 import { SERVICES } from "../lib/site";
 
-/** Reviews about what people ask first: how soon, how reliable, how easy. */
-const HOME_REVIEWS = ["Mike & Sue F.", "Richard K.", "Tom S."].map(
+/** Reviews about what people ask first: is it worth it, do they answer, do they show up. */
+const HOME_REVIEWS = ["Gary & Linda T.", "Richard K.", "Tom S."].map(
   (name) => REVIEWS.find((review) => review.name === name)!,
 );
 
@@ -106,7 +106,10 @@ export default function Home() {
       <SiteHeader onPhoto />
       <main id="main">
         <Hero title="Landscaping in El Dorado Hills" form={<RequestForm />} big>
-          <p>Lawn care from $45 a month, no contract</p>
+          <p>
+            <span>Lawn care from $45 a month.</span>{" "}
+            <span>10% off your first month, no contract.</span>
+          </p>
         </Hero>
 
         <Section id="prices">
