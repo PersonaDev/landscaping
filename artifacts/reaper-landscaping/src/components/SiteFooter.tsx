@@ -14,7 +14,7 @@ export function SiteFooter({
   // Call and Text stay in reach the whole way down. The price button joins them once the form has scrolled away.
   const [formVisible, setFormVisible] = useState(quoteHref === "#request");
   useEffect(() => {
-    const form = document.querySelector(".hero");
+    const form = document.querySelector(".hero-block");
     if (!form) return;
     const observer = new IntersectionObserver(([entry]) =>
       setFormVisible(entry.isIntersecting),

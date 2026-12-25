@@ -36,6 +36,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       <main id="main">
         <Hero
           title={service.h1}
+          yard={service.image === "front" ? "walk" : undefined}
           form={<RequestForm service={service.name} />}
           crumbs={
             <nav className="crumbs" aria-label="Breadcrumb">

@@ -45,6 +45,7 @@ export default function AreaPage({ params }: { params: { slug: string } }) {
       <main id="main">
         <Hero
           title={area.h1}
+          yard={area.image === "front" ? "walk" : undefined}
           proof={PROOF[area.slug]}
           form={<RequestForm />}
           crumbs={

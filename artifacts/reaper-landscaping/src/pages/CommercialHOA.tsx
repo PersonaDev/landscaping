@@ -74,6 +74,7 @@ export default function CommercialHOA() {
       <main id="main">
         <Hero
           title="Commercial and HOA landscaping in El Dorado Hills"
+          yard="walk"
           proof={null}
           terms={null}
           form={

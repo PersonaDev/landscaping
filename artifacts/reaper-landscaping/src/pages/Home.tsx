@@ -4,6 +4,7 @@ import { SiteFooter } from "../components/SiteFooter";
 import { RequestForm } from "../components/RequestForm";
 import { Hero, PROOF } from "../components/Hero";
 import { Section } from "../components/Section";
+import { WorkPhoto } from "../components/WorkPhoto";
 import { Rows } from "../components/Rows";
 import { PlanMark } from "../components/PlanMark";
 import { usePlanConfig } from "../hooks/usePlanConfig";
@@ -12,6 +13,7 @@ import { SERVICES } from "../lib/site";
 
 /** Each one is a full sentence from that customer's review in lib/reviews.ts. */
 const SAID = [
+  PROOF,
   {
     words: "Switched to EDH and honestly the work is better.",
     who: "Gary & Linda T., Folsom",
@@ -112,30 +114,12 @@ export default function Home() {
             "Lawn care in El\u00a0Dorado\u00a0Hills from\u00a0$45 a\u00a0month"
           }
           form={<RequestForm />}
+          proof={null}
           big
         >
           <p>10% off your first month</p>
         </Hero>
 
-        <figure className="joined" id="work">
-          <div>
-            <picture>
-              <source
-                media="(max-width: 900px)"
-                srcSet="/images/lawn-phone.webp"
-              />
-              <img
-                src="/images/lawn-wide.webp"
-                alt="One of our front lawns, uncut on the left and freshly cut on the right"
-                decoding="async"
-              />
-            </picture>
-          </div>
-          <figcaption>
-            <span>Before</span>
-            <span>After</span>
-          </figcaption>
-        </figure>
         <figure className="proof-phone">
           <blockquote>&ldquo;{PROOF.words}&rdquo;</blockquote>
           <figcaption>{PROOF.who}</figcaption>
@@ -148,6 +132,10 @@ export default function Home() {
             Starting prices. We confirm yours before the first visit.
           </p>
         </Section>
+
+        <div id="work">
+          <WorkPhoto yard="walk" />
+        </div>
 
         <Section id="reviews">
           <h2 className="vh">What customers say</h2>
